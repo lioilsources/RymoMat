@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,8 +9,13 @@ const kPoemWritten = 'poem_written';
 const kFinishedPoemLines = 4;
 
 /// Numeric App Store id (`apple_id` in StoreMetrics apps.yaml). Not known
-/// yet; without it the settings row opens the store page only on Android.
+/// yet (the app is not in the App Store); until then the settings row is
+/// hidden on iOS so it never opens nothing.
 const String? kAppStoreId = null;
+
+/// Whether the "Rate the app" settings row can open a store page here.
+bool get canOpenStorePage =>
+    kAppStoreId != null || defaultTargetPlatform != TargetPlatform.iOS;
 
 /// Rating prompt only (no drops, no notifications). The package decides when
 /// the native dialog may show; the app only reports success.
