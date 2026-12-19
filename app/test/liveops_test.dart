@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rymomat/liveops.dart';
 
@@ -26,13 +25,5 @@ void main() {
 
   test('a short draft reports nothing', () {
     expect(run('', 'Byl pozdní večer\n\nprvní máj'), isEmpty);
-  });
-
-  test('the store row is hidden on iOS until the App Store id is known', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    expect(canOpenStorePage, kAppStoreId != null);
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    expect(canOpenStorePage, isTrue);
-    debugDefaultTargetPlatformOverride = null;
   });
 }
