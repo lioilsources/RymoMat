@@ -20,6 +20,11 @@ dependencies:
   shared_preferences: ^2.5.3
   share_plus: ^12.0.1
   file_selector: ^1.0.3
+  package_info_plus: ^9.0.0
+  ol1n_liveops:
+    git:
+      url: https://github.com/lioilsources/ol1n_liveops.git
+      ref: v0.1.0
   rymo_core:
     path: ../packages/rymo_core
   rymo_editor:

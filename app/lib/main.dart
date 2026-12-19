@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'l10n/app_localizations.dart';
+import 'liveops.dart';
 import 'screens/notebooks_screen.dart';
 import 'screens/rhymer_screen.dart';
 import 'screens/settings_screen.dart';
 
-void main() => runApp(const ProviderScope(child: RymoMatApp()));
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(initLiveOps().catchError((Object _) {}));
+  runApp(const ProviderScope(child: RymoMatApp()));
+}
 
 class RymoMatApp extends StatelessWidget {
   const RymoMatApp({super.key});

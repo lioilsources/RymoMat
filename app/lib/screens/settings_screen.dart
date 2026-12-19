@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_liveops/ol1n_liveops.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
@@ -47,6 +48,11 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (v) => notifier.set(autocorrect: v),
           ),
           _header(context, l.settingsAbout),
+          ListTile(
+            leading: const Icon(Icons.star_outline),
+            title: Text(l.settingsRateApp),
+            onTap: () => Ol1nLiveOps.review.openStorePage(),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
