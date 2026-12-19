@@ -69,5 +69,6 @@
   "editorPrefixIgnored": "bez filtru podle začátku slova",
   "editorCitations": "Doklady z poezie",
   "editorNoCitations": "Bez ukázky veršů",
-  "editorInsert": "Vložit"
+  "editorInsert": "Vložit",
+  "settingsRateApp": "Ohodnotit appku"
 }

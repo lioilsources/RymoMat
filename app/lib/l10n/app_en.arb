@@ -59,5 +59,6 @@
   "editorPrefixIgnored": "word-start filter ignored",
   "editorCitations": "Examples from poetry",
   "editorNoCitations": "No example verses",
-  "editorInsert": "Insert"
+  "editorInsert": "Insert",
+  "settingsRateApp": "Rate the app"
 }

@@ -7,6 +7,7 @@ import 'package:rymo_editor/rymo_editor.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import '../liveops.dart';
 import '../state/providers.dart';
 import 'common.dart';
 
@@ -26,6 +27,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   late final NotebooksNotifier _notebooks;
   Timer? _save;
   NotebookPoem? _saved;
+  late final String _openedText;
 
   @override
   void initState() {
@@ -33,6 +35,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _notebooks = ref.read(notebooksProvider.notifier);
     final poem = _poem() ?? const NotebookPoem(title: '');
     _saved = poem;
+    _openedText = poem.text;
     _title = TextEditingController(text: poem.title)..addListener(_changed);
     _text = RhymeEditingController(text: poem.text)..addListener(_changed);
     ref.listenManual(rhymeSourceProvider, (_, next) {
@@ -70,6 +73,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   void dispose() {
     _save?.cancel();
     unawaited(_persist());
+    reportPoemClosed(_openedText, _text.text);
     _title.dispose();
     _text.dispose();
     super.dispose();
