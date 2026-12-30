@@ -43,6 +43,11 @@ func TestWordFilter(t *testing.T) {
 			t.Errorf("en(%q) = %v", w, !want)
 		}
 	}
+	for lang, w := range map[string]string{"de": "größe", "es": "señor", "pt": "coração"} {
+		if f := WordFilter(lang); !f(w) || f("řeka") || f("") {
+			t.Errorf("filter %s", lang)
+		}
+	}
 	if !WordFilter("cs")("řeka") {
 		t.Error("cs rejects řeka")
 	}

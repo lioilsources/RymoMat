@@ -12,7 +12,7 @@ cd packages/rymo_core && dart format . && dart analyze --fatal-infos && dart tes
 cd pipeline && gofmt -l . && go vet ./... && go test ./...
 cd pipeline && go build -o ../run/rymo ./cmd/rymo     # CLI pipeline, spouštěj z kořene repa
 run/rymo fetch kcv | normalize kcv | lexicon cs | pairs cs | pack cs | eval cs | release cs
-run/rymo fetch poetree-en|freqwords-en|cmudict; normalize poetree-en; dál jako cs s `en`
+run/rymo fetch poetree-en|freqwords-en|cmudict; normalize poetree-en; dál jako cs s `en` (de, es, pt stejně)
 cd packages/rymo_core && dart run rymo_core:rhymes --cite láska
 cd packages/rymo_editor && flutter analyze --no-fatal-infos && flutter test
 cd app && flutter analyze --no-fatal-infos && flutter test      # packy: cp work/release/*.zip app/assets/packs/

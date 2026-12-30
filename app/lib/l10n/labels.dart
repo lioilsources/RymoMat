@@ -15,6 +15,15 @@ extension RhymeLabels on AppLocalizations {
     RhymeLevel.none => levelNone,
   };
 
+  /// Name of a rhyme language.
+  String langName(String code) => switch (code) {
+    'cs' => langCs,
+    'de' => langDe,
+    'es' => langEs,
+    'pt' => langPt,
+    _ => langEn,
+  };
+
   RhymeEditorLabels get editorLabels => RhymeEditorLabels(
     syllables: editorSyllables,
     newRhyme: editorNewRhyme,

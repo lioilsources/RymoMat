@@ -116,6 +116,11 @@ class PackReader {
 
   String get lang => meta['lang'] ?? 'cs';
 
+  /// All offered words.
+  List<String> forms() => [
+    for (final r in _db.select('SELECT form FROM word')) r['form'] as String,
+  ];
+
   /// What the language profile needs: the exception table, and every word of
   /// a language whose pronunciation cannot be computed by rules.
   Map<String, String> pronunciations() => {

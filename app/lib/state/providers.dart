@@ -15,11 +15,20 @@ import '../storage/notebook_repository.dart';
 const bundledPacks = {
   'cs': 'assets/packs/cs-v1.zip',
   'en': 'assets/packs/en-v1.zip',
+  'de': 'assets/packs/de-v1.zip',
+  'es': 'assets/packs/es-v1.zip',
+  'pt': 'assets/packs/pt-v1.zip',
 };
 
-/// Language to start with: Czech for Czech and Slovak devices, else English.
-String defaultRhymeLang(Iterable<Locale> device) =>
-    const {'cs', 'sk'}.contains(device.firstOrNull?.languageCode) ? 'cs' : 'en';
+/// Language to start with: the first device language with a pack, Czech for
+/// Slovak, else English.
+String defaultRhymeLang(Iterable<Locale> device) {
+  for (final l in device) {
+    final code = l.languageCode == 'sk' ? 'cs' : l.languageCode;
+    if (bundledPacks.containsKey(code)) return code;
+  }
+  return 'en';
+}
 
 /// Language of the rhymer, the warm-up and new notebooks. An existing
 /// notebook keeps its own.

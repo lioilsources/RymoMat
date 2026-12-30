@@ -178,8 +178,8 @@ func (e *env) normalize(args []string) error {
 	if err != nil {
 		return err
 	}
-	if id != "kcv" && id != "poetree-en" {
-		return fmt.Errorf("normalize %s: only kcv and poetree-en are implemented", id)
+	if id != "kcv" && !strings.HasPrefix(id, "poetree-") {
+		return fmt.Errorf("normalize %s: only kcv and poetree-* are implemented", id)
 	}
 	if err := os.MkdirAll(filepath.Join(e.work, "norm"), 0o755); err != nil {
 		return err
@@ -196,7 +196,7 @@ func (e *env) normalize(args []string) error {
 		poems, duplicates, lines = st.Poems, st.Duplicates, st.Lines
 	} else {
 		var st poetree.Stats
-		st, err = poetree.Normalize(filepath.Join(e.work, "raw", id, path.Base(s.URL)), s.Lang, s.LicenseClass, w.Write)
+		st, err = poetree.Normalize(filepath.Join(e.work, "raw", id, path.Base(s.URL)), s.Lang, s.Corpus, s.LicenseClass, w.Write)
 		poems, duplicates, lines = st.Poems, st.Duplicates, st.Lines
 	}
 	if cerr := w.Close(); err == nil {
@@ -263,9 +263,9 @@ func (e *env) lexicon(args []string) error {
 		freqTotal += total
 		used = append(used, s)
 	}
-	// English pronunciations end up in the pack, so their source is credited.
-	if lang == "en" {
-		s, err := e.reg.Get(cmudictID)
+	// Pronunciations end up in the pack, so their source is credited.
+	if id := phonSource[lang]; id != "" {
+		s, err := e.reg.Get(id)
 		if err != nil {
 			return err
 		}
@@ -298,14 +298,14 @@ func (e *env) pairs(args []string) error {
 	_ = fs.Parse(args[1:])
 	corpora, _ := e.langSources(lang)
 	dir := filepath.Join(e.work, lang)
-	if lang == "en" {
+	if lang != "cs" {
 		// No rhyme annotation in the corpus: rymo_core finds the pairs by
 		// pronunciation (only it may compute phonemes, plan R2).
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
-		return e.dart("rymo_core:pairs_en", "--norm", filepath.Join(e.work, "norm", "poetree-en.jsonl"),
-			"--cmudict", e.cmudict(), "--dir", dir, "--year", fmt.Sprint(*year))
+		return e.dart(append([]string{"rymo_core:pairs", "--lang", lang, "--dir", dir, "--year", fmt.Sprint(*year),
+			"--norm", filepath.Join(e.work, "norm", "poetree-"+lang+".jsonl")}, e.phonArgs(lang)...)...)
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -339,10 +339,19 @@ func (e *env) pairs(args []string) error {
 	return nil
 }
 
-const cmudictID = "cmudict"
+// phonSource is the pronunciation source of languages without G2P rules.
+var phonSource = map[string]string{"en": "cmudict", "de": "ipadict-de"}
 
-func (e *env) cmudict() string {
-	return filepath.Join(e.work, "raw", cmudictID, "cmudict.dict")
+func (e *env) phonArgs(lang string) []string {
+	id := phonSource[lang]
+	if id == "" {
+		return nil
+	}
+	s, err := e.reg.Get(id)
+	if err != nil {
+		return nil
+	}
+	return []string{"--phon", filepath.Join(e.work, "raw", id, path.Base(s.URL))}
 }
 
 func (e *env) dart(args ...string) error {
@@ -359,9 +368,7 @@ func (e *env) pack(args []string) error {
 	if exc := filepath.Join(e.root, "pipeline", "data", "exc_"+lang+".tsv"); fileExists(exc) {
 		a = append(a, "--exc", exc)
 	}
-	if lang == "en" {
-		a = append(a, "--cmudict", e.cmudict())
-	}
+	a = append(a, e.phonArgs(lang)...)
 	extra := args[1:]
 	if len(extra) == 0 {
 		extra = packLevers[lang]
@@ -375,8 +382,8 @@ func (e *env) eval(args []string) error {
 		return err
 	}
 	dir := filepath.Join(e.work, lang)
-	if lang == "en" {
-		return e.dart("rymo_core:eval_en", "--pack", filepath.Join(dir, "en.rpack"), "--out", filepath.Join(e.root, "docs", "eval_en.md"))
+	if lang != "cs" {
+		return e.dart("rymo_core:eval_pack", "--pack", filepath.Join(dir, lang+".rpack"), "--out", filepath.Join(e.root, "docs", "eval_"+lang+".md"))
 	}
 	return e.dart("rymo_core:eval", "--pack", filepath.Join(dir, lang+".rpack"), "--dir", dir,
 		"--out", filepath.Join(e.root, "docs", "eval_"+lang+".md"))
@@ -415,6 +422,11 @@ func (e *env) release(args []string) error {
 var packLevers = map[string][]string{
 	"cs": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
 	"en": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
+	// 600 000 rare compounds would double the pack; their ending is estimated.
+	"de": {"--no-as-index", "--no-rare", "--max-partners", "30", "--max-cites", "60000"},
+	// Assonance is always offered here, so its index stays.
+	"es": {"--max-partners", "30", "--max-cites", "100000"},
+	"pt": {"--max-partners", "30", "--max-cites", "100000"},
 }
 
 func fileExists(p string) bool {

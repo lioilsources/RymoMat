@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -19,8 +20,9 @@ type poem struct {
 	Year   *int    `json:"year_created"`
 	Author authors `json:"author"`
 	Source struct {
-		Title string `json:"title"`
-		Year  *int   `json:"year_published"`
+		Title  string `json:"title"`
+		Year   *int   `json:"year_published"`
+		Corpus string `json:"corpus"`
 	} `json:"source"`
 	Body []struct {
 		StanzaID int    `json:"stanza_id"`
@@ -59,12 +61,14 @@ func (a *authors) UnmarshalJSON(b []byte) error {
 
 // Stats of a normalization run.
 type Stats struct {
-	Poems, Duplicates, Lines int
+	Poems, Duplicates, Lines, OtherCorpus int
 }
 
 // Normalize streams every poem of the zip in name order. Poems flagged as
 // duplicates by PoeTree and exact text copies are skipped.
-func Normalize(zipPath, lang, licenseClass string, fn func(*norm.Poem) error) (Stats, error) {
+// corpus, when set, keeps only poems of that source corpus: parts of one zip
+// may have different licences.
+func Normalize(zipPath, lang, corpus, licenseClass string, fn func(*norm.Poem) error) (Stats, error) {
 	var st Stats
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
@@ -83,6 +87,10 @@ func Normalize(zipPath, lang, licenseClass string, fn func(*norm.Poem) error) (S
 		var p poem
 		if err := readJSON(f, &p); err != nil {
 			return st, fmt.Errorf("%s: %w", f.Name, err)
+		}
+		if corpus != "" && p.Source.Corpus != corpus {
+			st.OtherCorpus++
+			continue
 		}
 		n := convert(&p, lang, licenseClass)
 		k := sha256.Sum256([]byte(n.Key()))
@@ -127,7 +135,7 @@ func dup(v any) bool {
 }
 
 func convert(p *poem, lang, licenseClass string) norm.Poem {
-	n := norm.Poem{PoemID: p.ID, Work: strings.TrimSpace(p.Source.Title), Lang: lang, LicenseClass: licenseClass}
+	n := norm.Poem{PoemID: p.ID, Work: shortTitle(p.Source.Title), Lang: lang, LicenseClass: licenseClass}
 	n.Author, n.DeathYear = p.Author.credit()
 	if p.Year != nil {
 		n.Year = *p.Year
@@ -169,6 +177,26 @@ func (a authors) credit() (string, int) {
 		death = 0
 	}
 	return strings.Join(names, ", "), death
+}
+
+var titleAuthor = regexp.MustCompile(`^[^:]{3,60}: |^.{3,60}?\(Hg\.\), `)
+
+// shortTitle cuts a full bibliographic record (German part: "Author: Title,
+// editor, City: Publisher, year") to the title of the work.
+func shortTitle(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "N.A." {
+		return ""
+	}
+	if len([]rune(s)) <= 60 {
+		return s
+	}
+	t := titleAuthor.ReplaceAllString(s, "")
+	t, _, _ = strings.Cut(t, ", ")
+	if r := []rune(t); len(r) > 80 {
+		t = string(r[:79]) + "…"
+	}
+	return strings.TrimSpace(t)
 }
 
 // displayName turns "Abbey, Henry" into "Henry Abbey".

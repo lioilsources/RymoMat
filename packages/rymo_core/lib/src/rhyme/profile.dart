@@ -33,6 +33,16 @@ abstract class RhymeProfile {
   /// Classification with precomputed keys (avoids recomputing in hot loops).
   RhymeLevel classifyKeys(String pa, RhymeKeys? ka, String pb, RhymeKeys? kb);
 
+  /// Assonance counts as a rhyme of its own (Spanish, Portuguese).
+  bool get assonanceIsRhyme => false;
+
+  /// How a pack word is written in a verse; German nouns get a capital.
+  String display(String form, int? gram) => form;
+
+  /// `gram` code of the tag `NN`.
+  static const int _nn = (0x4e << 7) | 0x4e;
+  int get nounGram => _nn;
+
   /// Whether [word] ends in an inflection or derivation, so that a rhyme with
   /// the same ending and tag comes for free and ranks last.
   bool hasGrammaticalEnding(String word, int syllables) => true;

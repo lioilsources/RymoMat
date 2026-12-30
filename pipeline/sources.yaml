@@ -93,6 +93,83 @@
     (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+# German, Spanish, Portuguese. PoeTree part licences: Zenodo record, checked 2026-12-30.
+- id: poetree-de
+  kind: file
+  url: https://zenodo.org/records/17414036/files/de.zip
+  lang: de
+  license: CC BY-SA 4.0
+  license_class: by-sa
+  attribution: >-
+    PoeTree 1.0.0, German part, CC BY-SA 4.0, zenodo.org/records/17414036.
+  cite_text: true
+
+- id: freqwords-de
+  kind: file
+  url: https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/de/de_50k.txt
+  lang: de
+  license: CC BY-SA 4.0
+  license_class: by-sa
+  attribution: >-
+    FrequencyWords (Hermit Dave), github.com/hermitdave/FrequencyWords, CC BY-SA 4.0;
+    based on OpenSubtitles 2018 (opus.nlpl.eu).
+  cite_text: false
+
+- id: poetree-es
+  kind: file
+  url: https://zenodo.org/records/17414036/files/es.zip
+  lang: es
+  license: CC BY-SA 4.0
+  license_class: by-sa
+  attribution: >-
+    PoeTree 1.0.0, Spanish part, DISCO only, CC BY-SA 4.0, zenodo.org/records/17414036.
+  cite_text: true
+  # The other half (oro) is CC BY-NC-SA and must stay out.
+  corpus: disco
+
+- id: freqwords-es
+  kind: file
+  url: https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/es/es_50k.txt
+  lang: es
+  license: CC BY-SA 4.0
+  license_class: by-sa
+  attribution: >-
+    FrequencyWords (Hermit Dave), github.com/hermitdave/FrequencyWords, CC BY-SA 4.0;
+    based on OpenSubtitles 2018 (opus.nlpl.eu).
+  cite_text: false
+
+- id: poetree-pt
+  kind: file
+  url: https://zenodo.org/records/17414036/files/pt.zip
+  lang: pt
+  license: CC BY-SA 4.0
+  license_class: by-sa
+  attribution: >-
+    PoeTree 1.0.0, Portuguese part, CC BY-SA 4.0, zenodo.org/records/17414036.
+  cite_text: true
+
+- id: freqwords-pt
+  kind: file
+  url: https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/pt_br/pt_br_50k.txt
+  lang: pt
+  license: CC BY-SA 4.0
+  license_class: by-sa
+  attribution: >-
+    FrequencyWords (Hermit Dave), github.com/hermitdave/FrequencyWords, CC BY-SA 4.0;
+    based on OpenSubtitles 2018 (opus.nlpl.eu).
+  cite_text: false
+
+- id: ipadict-de
+  kind: file
+  url: https://raw.githubusercontent.com/open-dict-data/ipa-dict/master/data/de.txt
+  lang: de
+  license: CC BY-SA
+  license_class: by-sa
+  attribution: >-
+    german-ipa-dict (devio-at), github.com/devio-at/german-ipa-dict, based on Wiktionary, CC BY-SA;
+    distributed by ipa-dict (open-dict-data).
+  cite_text: false
+
 # Candidates kept out of release packs.
 - id: poetree-fr
   kind: zenodo

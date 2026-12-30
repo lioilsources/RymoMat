@@ -40,12 +40,15 @@ func TestNormalize(t *testing.T) {
 	}
 	f.Close()
 	var got []norm.Poem
-	st, err := Normalize(file, "en", "by-sa", func(p *norm.Poem) error { got = append(got, *p); return nil })
+	st, err := Normalize(file, "en", "", "by-sa", func(p *norm.Poem) error { got = append(got, *p); return nil })
 	if err != nil {
 		t.Fatal(err)
 	}
 	if st.Poems != 1 || st.Duplicates != 2 || st.Lines != 3 {
 		t.Fatalf("stats = %+v", st)
+	}
+	if st, err := Normalize(file, "en", "disco", "by-sa", func(*norm.Poem) error { return nil }); err != nil || st.Poems != 0 || st.OtherCorpus != 3 {
+		t.Errorf("corpus filter: %+v %v", st, err)
 	}
 	p := got[0]
 	if p.Author != "William Blake" || p.DeathYear != 1827 || p.Year != 1794 || p.Work != "Songs of Experience" {
@@ -64,5 +67,19 @@ func TestCredit(t *testing.T) {
 	}
 	if _, death := (authors{{"A", y(1800)}, {"B", nil}}).credit(); death != 0 {
 		t.Errorf("unknown death year must block citations, got %d", death)
+	}
+}
+
+func TestShortTitle(t *testing.T) {
+	for in, want := range map[string]string{
+		"N.A.":                "",
+		"Songs of Experience": "Songs of Experience",
+		"Ernst Moritz Arndt: Werke. Teil 1: Gedichte, Herausgegeben von August Lesson, Berlin u.a.: Bong & Co., 1912.":        "Werke. Teil 1: Gedichte",
+		"Bechstein, Ludwig: Faustus. Ein Gedicht, Leipzig: Friedrich August Leo, 1833.":                                       "Faustus. Ein Gedicht",
+		"Wilhelm Arent (Hg.), Moderne Dichter-Charaktere. Mit Einleitungen von Hermann Conradi, Leipzig: W. Friedrich, 1885.": "Moderne Dichter-Charaktere. Mit Einleitungen von Hermann Conradi",
+	} {
+		if got := shortTitle(in); got != want {
+			t.Errorf("shortTitle(%q) = %q", in, got)
+		}
 	}
 }

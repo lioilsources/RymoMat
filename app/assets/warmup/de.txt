@@ -1,0 +1,118 @@
+# Warm-up words: word [stem,stem…]. A stem is matched at the start of a word,
+# so inflected forms count. Default stem = word without its final vowel.
+night
+Nacht nacht
+Fluss
+Stein
+Stern
+Fenster
+Weg
+Stille still
+Wind
+Schatten
+Regen
+Schnee
+Frost
+Sonne sonn
+Mond
+Wolke wolk
+Meer
+Schiff
+Insel
+Hafen hafen,hafen
+Brücke bruck
+Turm
+Glocke glock
+Uhr uhr
+Spiegel
+Schlüssel schlussel
+Tür tur
+Treppe trepp
+Dach
+Feuer
+Asche asch
+Kerze kerz
+Lampe lamp
+Tisch
+Brot
+Salz
+Wein wein,weine
+Honig
+Apfel apfel
+Birne birn
+Baum
+Wurzel
+Blatt
+Gras gras
+Rose rose,rosen
+Dorn
+Wiese wies
+Feld
+Hügel hugel
+Berg
+Fels
+Höhle hohl
+Brunnen
+Quelle quell
+Bach
+Teich
+Nebel
+Tau tau,taue
+Morgen
+Abend
+Mitternacht
+Herbst
+Winter
+Frühling fruhling
+Sommer
+Eule eule,eulen
+Rabe raben,rabe
+Wolf wolf
+Fuchs fuchs
+Hirsch
+Pferd
+Biene bien
+Falter
+Spinne spinn
+Fisch
+Flügel flugel
+Feder
+Buch buch
+Brief
+Wort wort
+Lied
+Geige geig
+Tanz tanz
+Traum traum
+Herz
+Hand hand
+Auge aug
+Stimme stimm
+Lächeln lachel
+Träne tran
+Kuss kuss
+Geheimnis geheimnis
+Stadt stadt
+Straße stras
+Zug zug,zuge
+Bahnhof bahnh
+Koffer
+Karte karte,karten
+Kompass
+Garten garten
+Zaun
+Haus haus
+Zimmer
+Kindheit
+Farbe farb
+Silber
+Gold
+Staub
+Glas glas
+Faden faden
+Nadel
+Mantel
+Hut hut
+Ring
+Schloss schloss
+König konig

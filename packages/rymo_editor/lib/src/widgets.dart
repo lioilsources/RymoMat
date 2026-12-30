@@ -456,7 +456,7 @@ class CitationList extends StatelessWidget {
                     Text(c.lineA, style: t.bodyMedium),
                     Text(c.lineB, style: t.bodyMedium),
                     Text(
-                      '${c.author}, ${c.work}${c.year != null ? ' (${c.year})' : ''}',
+                      '${[c.author, c.work].where((s) => s.isNotEmpty).join(', ')}${c.year != null ? ' (${c.year})' : ''}',
                       style: t.bodySmall,
                     ),
                   ],

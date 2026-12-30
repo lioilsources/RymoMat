@@ -67,6 +67,12 @@ class PackWriter {
   /// Budget lever 2: max attested partners per word (null = unlimited).
   final int? maxPartners;
 
+  /// Lexicon languages: keep pronunciations of words that are not offered.
+  final bool keepRare;
+
+  /// Forms written only with a capital (German nouns and names).
+  final Set<String> nouns;
+
   /// Budget lever 3: max citations (null = unlimited).
   final int? maxCites;
 
@@ -77,6 +83,8 @@ class PackWriter {
     this.assonanceIndex = true,
     this.maxPartners,
     this.maxCites,
+    this.keepRare = true,
+    this.nouns = const {},
   });
 
   /// [exceptions] are G2P exceptions, or for a lexicon language (en) the
@@ -207,7 +215,11 @@ class PackWriter {
           syl[w],
           e.freq,
           lemma,
-          gramCode(e.tag),
+          gramCode(
+            nouns.contains(w) && (e.tag == null || e.tag == 'NE')
+                ? 'NN'
+                : e.tag,
+          ),
           keyF1[w] == null ? null : famId[(FamLevel.f1, keyF1[w]!)],
           keyF2[w] == null ? null : famId[(FamLevel.f2, keyF2[w]!)],
           keyAs[w] == null ? null : famId[(FamLevel.as2, keyAs[w]!)],
@@ -298,7 +310,7 @@ class PackWriter {
       // words too rare to be offered, so typing them still finds rhymes.
       var excRows = 0;
       exceptions.forEach((k, v) {
-        if (byLexicon && wordId.containsKey(k)) return;
+        if (byLexicon && (!keepRare || wordId.containsKey(k))) return;
         insExc.execute([k, v]);
         excRows++;
       });

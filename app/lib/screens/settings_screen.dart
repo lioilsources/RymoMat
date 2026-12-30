@@ -4,6 +4,7 @@ import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import '../packs/pack_installer.dart';
 import '../purchase/language_access.dart';
 import '../purchase/language_paywall.dart';
@@ -43,10 +44,7 @@ class SettingsScreen extends ConsumerWidget {
                 for (final code in bundledPacks.keys)
                   RadioListTile<String>(
                     value: code,
-                    title: Text(switch (code) {
-                      'cs' => l.langCs,
-                      _ => l.langEn,
-                    }),
+                    title: Text(l.langName(code)),
                     secondary: access?.canUse(code) ?? true
                         ? null
                         : const Icon(Icons.lock_outline),
