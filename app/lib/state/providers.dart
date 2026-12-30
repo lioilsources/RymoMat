@@ -44,8 +44,11 @@ class NotebooksNotifier extends AsyncNotifier<List<NotebookEntry>> {
   Notebook? notebook(String slug) =>
       state.value?.where((e) => e.slug == slug).firstOrNull?.notebook;
 
-  Future<NotebookEntry> create(String title) async {
-    final e = await (await _repo).create(Notebook(title: title));
+  Future<NotebookEntry> create(
+    String title, {
+    List<NotebookPoem> poems = const [],
+  }) async {
+    final e = await (await _repo).create(Notebook(title: title, poems: poems));
     ref.invalidateSelf();
     return e;
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
+import '../warmup/warmup_widgets.dart';
 import 'common.dart';
 import 'notebook_screen.dart';
 
@@ -54,23 +55,23 @@ class NotebooksScreen extends ConsumerWidget {
       body: notebooks.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
-        data: (list) => list.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(l.notebooksEmpty, textAlign: TextAlign.center),
-                ),
-              )
-            : ListView(
-                children: [
-                  for (final e in list)
-                    ListTile(
-                      title: Text(e.notebook.title),
-                      subtitle: Text(l.poemsCount(e.notebook.poems.length)),
-                      onTap: () => _open(context, e.slug),
-                    ),
-                ],
+        data: (list) => ListView(
+          padding: const EdgeInsets.only(bottom: 88),
+          children: [
+            const WarmupCard(),
+            if (list.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(l.notebooksEmpty, textAlign: TextAlign.center),
               ),
+            for (final e in list)
+              ListTile(
+                title: Text(e.notebook.title),
+                subtitle: Text(l.poemsCount(e.notebook.poems.length)),
+                onTap: () => _open(context, e.slug),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -9,13 +9,26 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../liveops.dart';
 import '../state/providers.dart';
+import '../warmup/warmup.dart';
+import '../warmup/warmup_state.dart';
+import '../warmup/warmup_widgets.dart';
 import 'common.dart';
 
 /// Poem editor: title, verse field and the rhyme bar above the keyboard.
 class EditorScreen extends ConsumerStatefulWidget {
   final String slug;
   final int index;
-  const EditorScreen({super.key, required this.slug, required this.index});
+
+  /// Words of the daily warm-up; null for an ordinary poem.
+  final List<WarmupWord>? warmup;
+  final DateTime? warmupDay;
+  const EditorScreen({
+    super.key,
+    required this.slug,
+    required this.index,
+    this.warmup,
+    this.warmupDay,
+  });
 
   @override
   ConsumerState<EditorScreen> createState() => _EditorScreenState();
@@ -112,6 +125,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            if (widget.warmup case final words?)
+              WarmupHeader(
+                words: words,
+                text: _text,
+                profile: source.value?.profile,
+                onDone: () => _warmupDone(l),
+              ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -147,6 +167,16 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         ),
       ),
     );
+  }
+
+  void _warmupDone(AppLocalizations l) {
+    final day = widget.warmupDay ?? DateTime.now();
+    final days = ref.read(warmupDaysProvider).value;
+    if (days?.contains(dayKey(day)) ?? false) return;
+    unawaited(ref.read(warmupDaysProvider.notifier).markDone(day));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l.warmupDone)));
   }
 
   Widget _status(BuildContext context, String text) => Material(

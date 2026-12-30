@@ -70,5 +70,16 @@
   "editorCitations": "Doklady z poezie",
   "editorNoCitations": "Bez ukázky veršů",
   "editorInsert": "Vložit",
-  "settingsRateApp": "Ohodnotit appku"
+  "settingsRateApp": "Ohodnotit appku",
+  "warmupTitle": "Básníkova rozcvička",
+  "warmupNotebook": "Rozcvičky",
+  "warmupTask": "Napiš čtyři verše, použij všechna tři slova v libovolném tvaru a aspoň dva verše zrýmuj.",
+  "warmupStart": "Začít",
+  "warmupOpen": "Otevřít",
+  "warmupDone": "Dnešní rozcvička je hotová.",
+  "warmupStreak": "{count, plural, one{1 den v řadě} few{{count} dny v řadě} other{{count} dní v řadě}}",
+  "@warmupStreak": {"placeholders": {"count": {"type": "int"}}},
+  "warmupLines": "verše {count}/{total}",
+  "@warmupLines": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "warmupRhyme": "rým"
 }
