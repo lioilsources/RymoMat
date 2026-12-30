@@ -225,7 +225,7 @@ List<List<String>> _tsv(String path) => File(path)
     .toList();
 
 /// Rough type of an attested pair the engine does not call a rhyme.
-String _noneType(CzechProfile pr, String pa, String pb, String a, String b) {
+String _noneType(RhymeProfile pr, String pa, String pb, String a, String b) {
   final ka = pr.keysFor(pa), kb = pr.keysFor(pb);
   if (ka == null || kb == null) return 'slovo bez jádra';
   final foreign = RegExp('[qwxäöüëàèâêîôûçñ]');

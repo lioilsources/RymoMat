@@ -3,8 +3,7 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 
-import '../phon/cs_g2p.dart';
-import '../rhyme/profile.dart';
+import '../rhyme/profiles.dart';
 import 'schema.dart';
 
 class LexEntry {
@@ -80,6 +79,8 @@ class PackWriter {
     this.maxCites,
   });
 
+  /// [exceptions] are G2P exceptions, or for a lexicon language (en) the
+  /// pronunciations of all words; words without one are left out.
   PackStats write(
     String path, {
     required List<LexEntry> lexicon,
@@ -87,24 +88,24 @@ class PackWriter {
     List<CiteEntry> cites = const [],
     Map<String, String> exceptions = const {},
   }) {
-    if (lang != 'cs') {
-      throw UnsupportedError('Only the cs profile exists so far (M3).');
-    }
+    final byLexicon = isLexiconLanguage(lang);
     final f = File(path);
     if (f.existsSync()) f.deleteSync();
-    final profile = CzechProfile(g2p: CzechG2P(exceptions: exceptions));
+    final profile = profileFor(lang, exceptions);
 
     // Merge lexicon with pair words so every pair resolves to a word id.
     final byForm = <String, LexEntry>{};
     for (final e in lexicon) {
-      final form = CzechG2P.normalize(e.form);
+      final form = profile.normalize(e.form);
       if (form.isEmpty) continue;
+      if (byLexicon && !exceptions.containsKey(form)) continue;
       final old = byForm[form];
       if (old == null || old.freq < e.freq) byForm[form] = e;
     }
     for (final p in pairs) {
-      for (final w in [CzechG2P.normalize(p.a), CzechG2P.normalize(p.b)]) {
-        if (w.isNotEmpty) byForm.putIfAbsent(w, () => LexEntry(w, 1));
+      for (final w in [profile.normalize(p.a), profile.normalize(p.b)]) {
+        if (w.isEmpty || (byLexicon && !exceptions.containsKey(w))) continue;
+        byForm.putIfAbsent(w, () => LexEntry(w, 1));
       }
     }
     final forms = byForm.keys.toList()..sort();
@@ -217,8 +218,8 @@ class PackWriter {
       // Pairs in both directions, optionally capped per word.
       final dir = <int, List<(int, int, int)>>{};
       for (final p in pairs) {
-        final a = wordId[CzechG2P.normalize(p.a)];
-        final b = wordId[CzechG2P.normalize(p.b)];
+        final a = wordId[profile.normalize(p.a)];
+        final b = wordId[profile.normalize(p.b)];
         if (a == null || b == null || a == b) continue;
         dir.putIfAbsent(a, () => []).add((b, p.n, p.authors));
         dir.putIfAbsent(b, () => []).add((a, p.n, p.authors));
@@ -242,8 +243,8 @@ class PackWriter {
       // Citations: a < b, at most 2 per pair, distinct authors first.
       final byPair = <(int, int), List<CiteEntry>>{};
       for (final c in cites) {
-        var a = wordId[CzechG2P.normalize(c.a)];
-        var b = wordId[CzechG2P.normalize(c.b)];
+        var a = wordId[profile.normalize(c.a)];
+        var b = wordId[profile.normalize(c.b)];
         if (a == null || b == null || a == b) continue;
         var e = c;
         if (a > b) {
@@ -293,7 +294,14 @@ class PackWriter {
       insCite.close();
 
       final insExc = db.prepare('INSERT INTO exc VALUES(?, ?)');
-      exceptions.forEach((k, v) => insExc.execute([k, v]));
+      // A lexicon language keeps pronunciations in `word`; `exc` adds the
+      // words too rare to be offered, so typing them still finds rhymes.
+      var excRows = 0;
+      exceptions.forEach((k, v) {
+        if (byLexicon && wordId.containsKey(k)) return;
+        insExc.execute([k, v]);
+        excRows++;
+      });
       insExc.close();
 
       db.execute('COMMIT');
@@ -305,7 +313,7 @@ class PackWriter {
         famKeys.length,
         pairRows,
         citeRows,
-        exceptions.length,
+        excRows,
         File(path).lengthSync(),
       );
     } finally {

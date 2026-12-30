@@ -1,8 +1,6 @@
 import 'keys.dart';
 import 'profile.dart';
 
-final _wordRe = RegExp(r'[\p{L}]+', unicode: true);
-
 /// The last word of a line with its phonemes and keys.
 class LineEnd {
   final String line;
@@ -32,7 +30,9 @@ class LineEnd {
 
 /// Computes line ends with a profile; no database access.
 LineEnd lineEndOf(RhymeProfile profile, String line) {
-  final words = _wordRe.allMatches(line).map((m) => m.group(0)!).toList();
+  final words = [
+    for (final m in profile.wordPattern.allMatches(line)) m.group(0)!,
+  ];
   if (words.isEmpty) {
     return LineEnd(line: line, word: '', phon: '', keys: null, syl: 0);
   }
@@ -42,7 +42,7 @@ LineEnd lineEndOf(RhymeProfile profile, String line) {
         .nuclei(profile.phonemize(words[i], beforePause: false))
         .length;
   }
-  final word = words.last.toLowerCase();
+  final word = profile.normalize(words.last);
   final phon = profile.phonemize(word);
   final keys = profile.keysFor(phon);
   syl += keys?.syl ?? 0;
@@ -126,9 +126,7 @@ PoemAnalysis analyzePoem(
     for (var vj = vi + 1; vj < verses.length && vj - vi <= window; vj++) {
       final b = ends[verses[vj]]!;
       if (b.keys == null) continue;
-      final lvl = profile is CzechProfile
-          ? profile.classifyKeys(a.phon, a.keys, b.phon, b.keys)
-          : profile.classify(a.phon, b.phon);
+      final lvl = profile.classifyKeys(a.phon, a.keys, b.phon, b.keys);
       if (lvl == RhymeLevel.none || !lvl.atLeast(minLevel)) continue;
       parent[find(verses[vi])] = find(verses[vj]);
       partnered

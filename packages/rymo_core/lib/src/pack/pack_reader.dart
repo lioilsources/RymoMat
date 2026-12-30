@@ -1,5 +1,6 @@
 import 'package:sqlite3/sqlite3.dart';
 
+import '../rhyme/profiles.dart';
 import 'schema.dart';
 
 class WordRow {
@@ -113,8 +114,15 @@ class PackReader {
   static PackReader open(String path) =>
       PackReader._(sqlite3.open(path, mode: OpenMode.readOnly));
 
-  Map<String, String> exceptions() => {
-    for (final r in _db.select('SELECT form, phon FROM exc'))
+  String get lang => meta['lang'] ?? 'cs';
+
+  /// What the language profile needs: the exception table, and every word of
+  /// a language whose pronunciation cannot be computed by rules.
+  Map<String, String> pronunciations() => {
+    for (final r in _db.select(
+      'SELECT form, phon FROM exc'
+      '${isLexiconLanguage(lang) ? ' UNION ALL SELECT form, phon FROM word' : ''}',
+    ))
       r['form'] as String: r['phon'] as String,
   };
 

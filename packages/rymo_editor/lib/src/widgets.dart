@@ -43,7 +43,7 @@ class RhymeTextField extends StatelessWidget {
     this.onRhymesFor,
   });
 
-  static final _word = RegExp(r'[\p{L}]+', unicode: true);
+  static final _word = RegExp(r"[\p{L}]+(?:['’][\p{L}]+)*", unicode: true);
 
   @override
   Widget build(BuildContext context) {

@@ -6,6 +6,13 @@ import 'keys.dart';
 abstract class RhymeProfile {
   String get id;
 
+  /// Words inside a line.
+  RegExp get wordPattern => _letters;
+  static final _letters = RegExp(r'[\p{L}]+', unicode: true);
+
+  /// Written form as stored in a pack (lowercase, no punctuation).
+  String normalize(String word);
+
   /// Converts a written word to phonemes.
   String phonemize(String word, {bool beforePause = true});
 
@@ -13,11 +20,25 @@ abstract class RhymeProfile {
 
   String fold(String key);
 
+  /// Other phonemes that [fold] maps to [c].
+  List<String> unfold(String c);
+
   /// Null when the word has no nucleus (e.g. prepositions `k s v z`).
   RhymeKeys? keysFor(String phon);
 
   /// Classifies two line ends given as phoneme strings.
-  RhymeLevel classify(String a, String b);
+  RhymeLevel classify(String a, String b) =>
+      classifyKeys(a, keysFor(a), b, keysFor(b));
+
+  /// Classification with precomputed keys (avoids recomputing in hot loops).
+  RhymeLevel classifyKeys(String pa, RhymeKeys? ka, String pb, RhymeKeys? kb);
+
+  /// Whether [word] ends in an inflection or derivation, so that a rhyme with
+  /// the same ending and tag comes for free and ranks last.
+  bool hasGrammaticalEnding(String word, int syllables) => true;
+
+  /// Further `f1` keys that rhyme loosely with [k] beyond its folded family.
+  Iterable<String> looseProbes(RhymeKeys k) => const [];
 
   /// Indexes of nuclei in [phon].
   List<int> nuclei(String phon) => [
@@ -65,6 +86,19 @@ class CzechProfile extends RhymeProfile {
   String fold(String key) => foldCz(key);
 
   @override
+  List<String> unfold(String c) => switch (c) {
+    'a' => const ['A'],
+    'e' => const ['E'],
+    'i' => const ['I'],
+    'o' => const ['O'],
+    'u' => const ['U'],
+    _ => const [],
+  };
+
+  @override
+  String normalize(String word) => CzechG2P.normalize(word);
+
+  @override
   RhymeKeys? keysFor(String p) {
     final n = nuclei(p);
     if (n.isEmpty) return null;
@@ -83,11 +117,22 @@ class CzechProfile extends RhymeProfile {
     );
   }
 
+  /// Open monosyllables with another onset (dá/má): probe `C + vowel`.
   @override
-  RhymeLevel classify(String a, String b) =>
-      classifyKeys(a, keysFor(a), b, keysFor(b));
+  Iterable<String> looseProbes(RhymeKeys k) sync* {
+    if (!k.open || k.syl != 1 || k.f1.length != 2) return;
+    final v = fold(k.f1[1]);
+    for (final c in _onsets.split('')) {
+      yield c + v;
+      for (final u in unfold(v)) {
+        yield c + u;
+      }
+    }
+  }
 
-  /// Classification with precomputed keys (avoids recomputing in hot loops).
+  static const _onsets = 'pbtdTDkgfvszSZxhcC34mnNlrRj';
+
+  @override
   RhymeLevel classifyKeys(String pa, RhymeKeys? ka, String pb, RhymeKeys? kb) {
     if (pa == pb) return RhymeLevel.identical;
     if (ka == null || kb == null) return RhymeLevel.none;

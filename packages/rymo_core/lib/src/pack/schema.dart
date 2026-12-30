@@ -36,7 +36,12 @@ const String packAssonanceIndexSql =
 /// Packs the grammatical positions of a Prague positional tag into an int:
 /// POS, SubPOS, gender, number, case, person, tense, voice (7 bits each).
 int? gramCode(String? tag) {
-  if (tag == null || tag.length < 12) return null;
+  if (tag == null || tag.isEmpty) return null;
+  // Short tag sets (Penn Treebank: VBG, NNS) are packed as they are.
+  if (tag.length <= 5) {
+    return tag.codeUnits.fold<int>(0, (c, u) => (c << 7) | (u & 0x7f));
+  }
+  if (tag.length < 12) return null;
   var code = 0;
   for (final i in const [0, 1, 2, 3, 4, 7, 8, 11]) {
     code = (code << 7) | (tag.codeUnitAt(i) & 0x7f);
