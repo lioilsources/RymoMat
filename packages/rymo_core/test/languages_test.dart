@@ -104,6 +104,8 @@ Melodie\t/ˌmeloˈdiː/
 wir\t/viːɐ̯/
 Wasser\t/ˈvasɐ/
 Tal\t/taːl/
+Wohnung\t/ˈvoːnʊŋ/
+Hoffnung\t/ˈhɔfnʊŋ/
 0,5-Liter\t/x/
 '''
           .split('\n'),
@@ -136,6 +138,7 @@ Tal\t/taːl/
       expect(lvl('Tage', 'Auflage'), RhymeLevel.full);
       expect(lvl('Herz', 'Schmerz'), RhymeLevel.masc);
       expect(lvl('Freiheit', 'Zeit'), RhymeLevel.weak);
+      expect(lvl('Wohnung', 'Hoffnung'), RhymeLevel.none);
       expect(lvl('Blick', 'Glück'), RhymeLevel.loose);
       expect(p.phonemize('Thal'), "t'Al");
       expect(lvl('Winterzeit', 'Zeit'), isNot(RhymeLevel.none));

@@ -422,7 +422,8 @@ func (e *env) release(args []string) error {
 var packLevers = map[string][]string{
 	"cs": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
 	"en": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
-	"de": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
+	// 600 000 rare compounds would double the pack; their ending is estimated.
+	"de": {"--no-as-index", "--no-rare", "--max-partners", "30", "--max-cites", "60000"},
 	// Assonance is always offered here, so its index stays.
 	"es": {"--max-partners", "30", "--max-cites", "100000"},
 	"pt": {"--max-partners", "30", "--max-cites", "100000"},

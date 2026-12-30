@@ -34,11 +34,11 @@ class GermanProfile extends LexiconProfile {
     'z': 's',
   };
 
-  /// Suffixes with a full vowel rhyme with each other and with stressed
-  /// words: Freiheit / Zeit, Freundschaft / Kraft.
+  /// A suffix with a full vowel rhymes with a stressed word: Freiheit / Zeit,
+  /// Freundschaft / Kraft. Two such suffixes alone are too weak.
   @override
   bool isWeakRhyme(String f1, {required bool aFinal, required bool bFinal}) =>
-      !'@6'.contains(f1[0]);
+      aFinal != bFinal && !'@6'.contains(f1[0]);
 
   static final _ending = RegExp(
     r'(?:ieren|iert|ierte|ierung|ation|ationen|ität|ungen|heit|keit|lich)$',

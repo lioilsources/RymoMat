@@ -51,13 +51,6 @@ void main(List<String> args) {
     ...?dict?.phon,
   };
   if (dict != null) {
-    // Words the corpus never tagged still need their capital (German).
-    for (var i = 0; i < lexicon.length; i++) {
-      final e = lexicon[i];
-      if (e.tag == null && dict.nouns.contains(e.form)) {
-        lexicon[i] = LexEntry(e.form, e.freq, lemma: e.lemma, tag: 'NN');
-      }
-    }
     lexicon.addAll([for (final w in dict.extra) LexEntry(w, 1000)]);
   }
   final srcFile = File(p.join(dir, 'sources.json'));
@@ -83,6 +76,8 @@ void main(List<String> args) {
     assonanceIndex: !opt.containsKey('no-as-index'),
     maxPartners: int.tryParse(opt['max-partners'] ?? ''),
     maxCites: int.tryParse(opt['max-cites'] ?? ''),
+    keepRare: !opt.containsKey('no-rare'),
+    nouns: dict?.nouns ?? const {},
   );
   final stats = writer.write(
     out,

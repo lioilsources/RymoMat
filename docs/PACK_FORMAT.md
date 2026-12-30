@@ -15,9 +15,10 @@ Schéma je v `packages/rymo_core/lib/src/pack/schema.dart` (`packSchemaVersion =
 | `cite` | citace párů (`a < b`, `k` = 0..1): dva verše, autor, dílo, rok |
 | `exc` | výjimky G2P `form → phon`; u lexikonových jazyků výslovnost slov, která se nenabízejí |
 
-Jazyky: `cs` počítá výslovnost pravidly. `en` je lexikonový: výslovnost všech slov nese pack
-(CMUdict), neznámé slovo se odhadne podle nejdelší shodné psané přípony. Klíče `en`: `f2` od
-přízvučné samohlásky do konce, `f1` od poslední samohlásky, fonémy v `lib/src/phon/en_phon.dart`.
+Jazyky: `cs`, `es` a `pt` počítají výslovnost pravidly. `en` a `de` jsou lexikonové: výslovnost
+nese pack (CMUdict, ipa-dict), neznámé slovo se odhadne podle nejdelší shodné psané přípony.
+Klíče všech kromě `cs`: `f2` od přízvučné samohlásky do konce, `f1` od poslední samohlásky,
+`as2` přízvučná a poslední samohláska. Znaky fonémů popisují soubory v `lib/src/phon/`.
 
 Indexy: `word_f1`, `word_f2` (a volitelně `word_as`) podle `(rodina, freq DESC)`, `fam_loose`.
 

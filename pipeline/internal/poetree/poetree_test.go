@@ -69,3 +69,17 @@ func TestCredit(t *testing.T) {
 		t.Errorf("unknown death year must block citations, got %d", death)
 	}
 }
+
+func TestShortTitle(t *testing.T) {
+	for in, want := range map[string]string{
+		"N.A.":                "",
+		"Songs of Experience": "Songs of Experience",
+		"Ernst Moritz Arndt: Werke. Teil 1: Gedichte, Herausgegeben von August Lesson, Berlin u.a.: Bong & Co., 1912.":        "Werke. Teil 1: Gedichte",
+		"Bechstein, Ludwig: Faustus. Ein Gedicht, Leipzig: Friedrich August Leo, 1833.":                                       "Faustus. Ein Gedicht",
+		"Wilhelm Arent (Hg.), Moderne Dichter-Charaktere. Mit Einleitungen von Hermann Conradi, Leipzig: W. Friedrich, 1885.": "Moderne Dichter-Charaktere. Mit Einleitungen von Hermann Conradi",
+	} {
+		if got := shortTitle(in); got != want {
+			t.Errorf("shortTitle(%q) = %q", in, got)
+		}
+	}
+}
