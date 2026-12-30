@@ -44,7 +44,16 @@ void main(List<String> args) {
   final exc = <String, String>{
     if (excFile.existsSync())
       for (final r in _tsv(excFile.path)) r[0]: r[1],
+    // English: pronunciations of all words (plan R5).
+    if (opt['cmudict'] case final dict?)
+      ...parseCmudict(File(dict).readAsLinesSync()),
   };
+  if (opt.containsKey('cmudict')) {
+    lexicon.addAll([
+      for (final w in exc.keys)
+        if (enContraction.hasMatch(w)) LexEntry(w, 1000),
+    ]);
+  }
   final srcFile = File(p.join(dir, 'sources.json'));
   final sources = srcFile.existsSync() ? srcFile.readAsStringSync() : '[]';
   final attribution = [

@@ -12,6 +12,7 @@ cd packages/rymo_core && dart format . && dart analyze --fatal-infos && dart tes
 cd pipeline && gofmt -l . && go vet ./... && go test ./...
 cd pipeline && go build -o ../run/rymo ./cmd/rymo     # CLI pipeline, spouštěj z kořene repa
 run/rymo fetch kcv | normalize kcv | lexicon cs | pairs cs | pack cs | eval cs | release cs
+run/rymo fetch poetree-en|freqwords-en|cmudict; normalize poetree-en; dál jako cs s `en`
 cd packages/rymo_core && dart run rymo_core:rhymes --cite láska
 cd packages/rymo_editor && flutter analyze --no-fatal-infos && flutter test
 cd app && flutter analyze --no-fatal-infos && flutter test      # pack: cp work/release/cs-v1.zip app/assets/packs/
@@ -25,7 +26,7 @@ cd app && flutter test integration_test -d <simulátor>          # celý tok s r
   `RhymeSheet`, volný režim (`verse_text.dart`); texty dodává aplikace (`RhymeEditorLabels`).
 - `app/` — Flutter aplikace (Riverpod), `com.ol1n.rymomat`; l10n v `lib/l10n/*.arb`,
   sbírky v `storage/`, rozbalení packu v `packs/`.
-- `pipeline/` — Go: `cmd/rymo`, `internal/{kcv,norm,lexicon,pairs,release,sources}`, `sources.yaml`,
+- `pipeline/` — Go: `cmd/rymo`, `internal/{kcv,poetree,norm,lexicon,pairs,release,sources}`, `sources.yaml`,
   `data/exc_cs.tsv` (výjimky G2P), `testdata/kcv` (3 zkrácené knihy KČV).
 - `work/` — gitignorovaná data pipeline (raw korpusy, norm, `cs/*.tsv`, `cs.rpack`, release).
 - `run/` — gitignorované binárky a logy.

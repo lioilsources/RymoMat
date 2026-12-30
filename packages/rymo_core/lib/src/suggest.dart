@@ -1,9 +1,9 @@
 import 'pack/pack_reader.dart';
 import 'pack/schema.dart';
-import 'phon/cs_g2p.dart';
 import 'rhyme/analysis.dart';
 import 'rhyme/keys.dart';
 import 'rhyme/profile.dart';
+import 'rhyme/profiles.dart';
 
 class SuggestQuery {
   /// Target line (its last word is rhymed) or a single word.
@@ -84,10 +84,10 @@ class Citation {
 /// the engine isolate; usable directly by CLI tools and benchmarks.
 class SuggestCore {
   final PackReader pack;
-  final CzechProfile profile;
+  final RhymeProfile profile;
 
   SuggestCore(this.pack)
-    : profile = CzechProfile(g2p: CzechG2P(exceptions: pack.exceptions()));
+    : profile = profileFor(pack.lang, pack.pronunciations());
 
   static SuggestCore open(String path) => SuggestCore(PackReader.open(path));
 
@@ -115,6 +115,7 @@ class SuggestCore {
           tRow?.gram != null &&
           tRow!.gram == w.gram &&
           tTail.length == 3 &&
+          profile.hasGrammaticalEnding(w.form, w.syl) &&
           _tail(w.form) == tTail;
       return Suggestion(
         word: w.form,
@@ -160,19 +161,11 @@ class SuggestCore {
         loose.addAll(pack.wordsInFam(lvl, fam.id, 200).map((w) => (w, 0)));
       }
     }
-    // Open monosyllables with another onset (dá/má): probe `C + vowel`.
-    if (tk.open && tk.syl == 1 && tk.f1.length == 2) {
-      final v = profile.fold(tk.f1[1]);
-      for (final c in _consonants.split('')) {
-        for (final key in {c + v, ..._variants(c + v)}) {
-          if (key == tk.f1) continue;
-          final fam = pack.fam(FamLevel.f1, key);
-          if (fam == null) continue;
-          loose.addAll(
-            pack.wordsInFam(FamLevel.f1, fam.id, 60).map((w) => (w, 0)),
-          );
-        }
-      }
+    for (final key in profile.looseProbes(tk)) {
+      if (key == tk.f1) continue;
+      final fam = pack.fam(FamLevel.f1, key);
+      if (fam == null) continue;
+      loose.addAll(pack.wordsInFam(FamLevel.f1, fam.id, 60).map((w) => (w, 0)));
     }
     layer(loose);
     // e) assonance
@@ -185,7 +178,7 @@ class SuggestCore {
 
     final all = [for (final l in layers) ...l];
     if (q.prefix.isNotEmpty) {
-      final p = q.prefix.toLowerCase();
+      final p = profile.normalize(q.prefix);
       final filtered = all.where((s) => s.word.startsWith(p)).toList();
       if (filtered.isNotEmpty) return filtered.take(q.limit).toList();
       return all.take(q.limit).map((s) => s._withPrefixIgnored()).toList();
@@ -194,7 +187,7 @@ class SuggestCore {
   }
 
   /// Families sharing `fold(key)` other than the exact one. Works also for
-  /// keys missing in the pack by probing long/short vowel variants.
+  /// keys missing in the pack by probing the phonemes that fold together.
   List<FamRow> _looseFamilies(int lvl, String key) {
     final exact = pack.fam(lvl, key);
     int? looseId = exact?.looseId;
@@ -214,28 +207,22 @@ class SuggestCore {
         .toList();
   }
 
-  static Iterable<String> _variants(String folded) sync* {
-    const long = {'a': 'A', 'e': 'E', 'i': 'I', 'o': 'O', 'u': 'U'};
-    final idx = [
-      for (var i = 0; i < folded.length; i++)
-        if (long.containsKey(folded[i])) i,
-    ];
-    if (idx.length > 4) {
-      yield folded;
-      return;
+  Iterable<String> _variants(String folded) {
+    var out = [''];
+    for (final c in folded.split('')) {
+      final alt = [c, ...profile.unfold(c)];
+      if (out.length * alt.length > 256) return [folded];
+      out = [
+        for (final o in out)
+          for (final a in alt) o + a,
+      ];
     }
-    for (var m = 0; m < 1 << idx.length; m++) {
-      final c = folded.split('');
-      for (var j = 0; j < idx.length; j++) {
-        if (m & (1 << j) != 0) c[idx[j]] = long[c[idx[j]]]!;
-      }
-      yield c.join();
-    }
+    return out;
   }
 
   List<Citation> citations(String a, String b) {
-    final wa = pack.word(CzechG2P.normalize(a));
-    final wb = pack.word(CzechG2P.normalize(b));
+    final wa = pack.word(profile.normalize(a));
+    final wb = pack.word(profile.normalize(b));
     if (wa == null || wb == null) return const [];
     final swap = wa.id > wb.id;
     return [
@@ -245,8 +232,6 @@ class SuggestCore {
             : Citation(c.lineA, c.lineB, c.author, c.work, c.year),
     ];
   }
-
-  static const _consonants = 'pbtdTDkgfvszSZxhcC34mnNlrRj';
 
   static String _tail(String w) =>
       w.length >= 3 ? w.substring(w.length - 3) : w;

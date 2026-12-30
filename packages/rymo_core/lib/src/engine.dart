@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:isolate';
 
-import 'phon/cs_g2p.dart';
 import 'rhyme/analysis.dart';
 import 'rhyme/profile.dart';
+import 'rhyme/profiles.dart';
 import 'suggest.dart';
 
 /// Public engine API (plan §6.4). The pack lives on a long-lived isolate;
 /// [lineEnd] and [analyze] run synchronously without touching the database.
 class RhymeEngine {
-  final CzechProfile profile;
+  final RhymeProfile profile;
   final SendPort _commands;
   final ReceivePort _responses;
   final Isolate _isolate;
@@ -36,16 +36,11 @@ class RhymeEngine {
       isolate.kill();
       throw StateError(first.message);
     }
-    final (SendPort commands, Map<String, String> exc) =
-        first as (SendPort, Map<String, String>);
+    final (SendPort commands, String lang, Map<String, String> phon) =
+        first as (SendPort, String, Map<String, String>);
     final responses = ReceivePort();
     commands.send(responses.sendPort);
-    return RhymeEngine._(
-      CzechProfile(g2p: CzechG2P(exceptions: exc)),
-      commands,
-      responses,
-      isolate,
-    );
+    return RhymeEngine._(profileFor(lang, phon), commands, responses, isolate);
   }
 
   LineEnd lineEnd(String line) => lineEndOf(profile, line);
@@ -87,7 +82,7 @@ class RhymeEngine {
       return;
     }
     final commands = ReceivePort();
-    init.send((commands.sendPort, core.profile.g2p.exceptions));
+    init.send((commands.sendPort, core.pack.lang, core.pack.pronunciations()));
     SendPort? out;
     await for (final msg in commands) {
       if (msg is SendPort) {

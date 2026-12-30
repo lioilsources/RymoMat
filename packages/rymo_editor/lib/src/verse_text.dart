@@ -3,7 +3,7 @@ import 'package:rymo_core/rymo_core.dart';
 
 import 'rhyme_source.dart';
 
-final _letters = RegExp(r'[\p{L}]+$', unicode: true);
+final _letters = RegExp(r"[\p{L}]+(?:['’][\p{L}]+)*$", unicode: true);
 
 /// Line layout of the editor text.
 class VerseText {
