@@ -29,14 +29,16 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Fetch rhyme pack
-        # Pack is not in git (CC BY-SA data, 22 MB); pinned release of lioilsources/rymomat-packs.
-        env:
-          PACK_URL: https://github.com/lioilsources/rymomat-packs/releases/download/cs-v1/cs-v1.zip
-          PACK_SHA256: 570b6bdda2fba4914b3bf688b7ff6dbb4706cbc358e26750d31d6051ad012f1c
+      - name: Fetch rhyme packs
+        # Packs are not in git (CC BY-SA data); pinned releases of lioilsources/rymomat-packs.
         run: |
-          curl -fsSL -o app/assets/packs/cs-v1.zip "$PACK_URL"
-          echo "$PACK_SHA256  app/assets/packs/cs-v1.zip" | shasum -a 256 -c -
+          while read -r pack sha; do
+            curl -fsSL -o "app/assets/packs/$pack.zip" "https://github.com/lioilsources/rymomat-packs/releases/download/$pack/$pack.zip"
+            echo "$sha  app/assets/packs/$pack.zip" | shasum -a 256 -c -
+          done <<'EOF'
+          cs-v1 570b6bdda2fba4914b3bf688b7ff6dbb4706cbc358e26750d31d6051ad012f1c
+          en-v1 7d86cf83a6cb07cfe16628406901a2c14bb61c2caa0ba2c5b5519df8891db97b
+          EOF
 
       - name: Set version from tag
         working-directory: app
@@ -120,7 +122,10 @@ jobs:
         env:
           TELEMETRY_KEY: ${{ secrets.TELEMETRY_KEY }}
           TELEMETRY_HOST: ${{ secrets.TELEMETRY_HOST }}
-        run: flutter build ios --release --no-codesign --dart-define=TELEMETRY_KEY="$TELEMETRY_KEY" --dart-define=TELEMETRY_HOST="$TELEMETRY_HOST"
+          # Ol1n Pass stays off (no SDK, no button) while the key is unset.
+          RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: flutter build ios --release --no-codesign --dart-define=TELEMETRY_KEY="$TELEMETRY_KEY" --dart-define=TELEMETRY_HOST="$TELEMETRY_HOST" --dart-define=RC_IOS_KEY="$RC_IOS_KEY" --dart-define=PASS_KEYCHAIN_GROUP="$IOS_TEAM_ID.com.ol1n.pass"
 
       - name: Archive with manual signing
         env:

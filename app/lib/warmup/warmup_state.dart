@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rymo_core/rymo_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../purchase/language_access.dart';
 import '../state/providers.dart';
 import 'warmup.dart';
 
-final warmupWordsProvider = FutureProvider<List<WarmupWord>>(
-  (ref) async =>
-      parseWarmupWords(await rootBundle.loadString('assets/warmup/cs.txt')),
-);
+/// Words of the current language.
+final warmupWordsProvider = FutureProvider<List<WarmupWord>>((ref) async {
+  final lang = await ref.watch(activeLangProvider.future);
+  return parseWarmupWords(
+    await rootBundle.loadString('assets/warmup/$lang.txt'),
+  );
+});
 
 /// Finished days (`YYYY-MM-DD`), kept only on the device.
 class WarmupDaysNotifier extends AsyncNotifier<Set<String>> {
@@ -43,10 +47,12 @@ final warmupDaysProvider =
 Future<({String slug, int index})> openWarmupPoem(
   NotebooksNotifier notebooks, {
   required DateTime day,
+  required String lang,
   required String notebookTitle,
   required String poemTitle,
 }) async {
-  const slugKey = 'warmupNotebook', poemKey = 'warmupPoem';
+  // One notebook per language, because rhymes follow the notebook.
+  final slugKey = 'warmupNotebook_$lang', poemKey = 'warmupPoem_$lang';
   final p = await SharedPreferences.getInstance();
   final slug = p.getString(slugKey);
   final nb = slug == null ? null : notebooks.notebook(slug);

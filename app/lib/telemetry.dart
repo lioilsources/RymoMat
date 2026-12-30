@@ -28,6 +28,7 @@ TelemetryDictionary telemetryDictionary(String appVersion) =>
       },
       screens: {...kScreenRoutes.values, ...kTabScreens},
       features: const {'rhymer_search', 'import', 'share'},
+      lockedTargets: const {'language'},
       events: {
         'warmup_start': const {},
         'warmup_done': const {},

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rymo_core/rymo_core.dart';
 import 'package:rymomat/l10n/app_localizations.dart';
+import 'package:rymomat/purchase/language_access.dart';
 import 'package:rymomat/state/providers.dart';
 import 'package:rymomat/storage/notebook_repository.dart';
 import 'package:rymomat/warmup/warmup.dart';
@@ -12,19 +13,26 @@ import 'package:rymomat/warmup/warmup_state.dart';
 import 'package:rymomat/warmup/warmup_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fakes.dart';
+
 void main() {
   final words = parseWarmupWords(
     File('assets/warmup/cs.txt').readAsStringSync(),
   );
   final profile = CzechProfile();
 
-  test('the word list is clean and every word matches its own stem', () {
-    expect(words.length, greaterThanOrEqualTo(90));
-    expect(words.map((w) => w.word).toSet().length, words.length);
-    for (final w in words) {
-      expect(w.usedIn([slugify(w.word)]), isTrue, reason: w.word);
-    }
-  });
+  for (final lang in bundledPacks.keys) {
+    test('$lang words are unique and match their own stem', () {
+      final list = parseWarmupWords(
+        File('assets/warmup/$lang.txt').readAsStringSync(),
+      );
+      expect(list.length, greaterThanOrEqualTo(90));
+      expect(list.map((w) => w.word).toSet().length, list.length);
+      for (final w in list) {
+        expect(w.usedIn([slugify(w.word)]), isTrue, reason: w.word);
+      }
+    });
+  }
 
   test('a day is stable and a round repeats no word', () {
     final day = DateTime(2026, 12, 30, 23, 59);
@@ -81,6 +89,8 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         repositoryProvider.overrideWith((ref) async => NotebookRepository(dir)),
+        languageStoreProvider.overrideWithValue(FakeLanguageStore()),
+        passAccessProvider.overrideWithValue(FakePass()),
       ],
     );
     addTearDown(c.dispose);
@@ -89,6 +99,7 @@ void main() {
       final at = await openWarmupPoem(
         c.read(notebooksProvider.notifier),
         day: DateTime(2026, 12, day),
+        lang: 'cs',
         notebookTitle: 'Rozcvičky',
         poemTitle: title,
       );

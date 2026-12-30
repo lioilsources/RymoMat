@@ -9,6 +9,8 @@ import 'package:rymo_editor/rymo_editor.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../liveops.dart';
+import '../purchase/language_access.dart';
+import '../purchase/language_paywall.dart';
 import '../state/providers.dart';
 import '../warmup/warmup.dart';
 import '../warmup/warmup_state.dart';
@@ -39,6 +41,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   late final TextEditingController _title;
   late final RhymeEditingController _text;
   late final NotebooksNotifier _notebooks;
+  late final String _lang;
   Timer? _save;
   NotebookPoem? _saved;
   late final String _openedText;
@@ -52,7 +55,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _openedText = poem.text;
     _title = TextEditingController(text: poem.title)..addListener(_changed);
     _text = RhymeEditingController(text: poem.text)..addListener(_changed);
-    ref.listenManual(rhymeSourceProvider, (_, next) {
+    final lang = _notebook()?.lang;
+    // Notebooks from elsewhere may use a language without a pack.
+    _lang = bundledPacks.containsKey(lang) ? lang! : 'cs';
+    ref.listenManual(rhymeSourceProvider(_lang), (_, next) {
       if (next.hasValue) _text.source = next.value;
     }, fireImmediately: true);
   }
@@ -97,7 +103,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final labels = l.editorLabels;
-    final source = ref.watch(rhymeSourceProvider);
+    final source = ref.watch(rhymeSourceProvider(_lang));
+    // A notebook in a locked language stays editable, only without rhymes.
+    final locked =
+        !(ref.watch(languageAccessProvider).value?.canUse(_lang) ?? true);
     final settings =
         ref.watch(settingsProvider).value ?? const WritingSettings();
     return Scaffold(
@@ -147,7 +156,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   ).textTheme.bodyLarge?.copyWith(height: 1.5),
                   onRhymesFor: (w) {
                     final src = source.value;
-                    if (src == null) return;
+                    if (src == null || locked) return;
                     RhymeSheet.show(
                       context,
                       source: src,
@@ -158,12 +167,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 ),
               ),
             ),
-            source.when(
-              data: (src) =>
-                  RhymeBar(controller: _text, labels: labels, source: src),
-              loading: () => _status(context, l.packLoading),
-              error: (e, _) => _status(context, l.packError('$e')),
-            ),
+            if (locked)
+              _status(
+                context,
+                l.editorLocked,
+                onTap: () => showLanguagePaywall(context, ref),
+              )
+            else
+              source.when(
+                data: (src) =>
+                    RhymeBar(controller: _text, labels: labels, source: src),
+                loading: () => _status(context, l.packLoading),
+                error: (e, _) => _status(context, l.packError('$e')),
+              ),
           ],
         ),
       ),
@@ -181,11 +197,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     ).showSnackBar(SnackBar(content: Text(l.warmupDone)));
   }
 
-  Widget _status(BuildContext context, String text) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-    child: SizedBox(
-      height: 48,
-      child: Center(child: Text(text, overflow: TextOverflow.ellipsis)),
-    ),
-  );
+  Widget _status(BuildContext context, String text, {VoidCallback? onTap}) =>
+      Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: SizedBox(
+          height: 48,
+          child: InkWell(
+            onTap: onTap,
+            child: Center(child: Text(text, overflow: TextOverflow.ellipsis)),
+          ),
+        ),
+      );
 }

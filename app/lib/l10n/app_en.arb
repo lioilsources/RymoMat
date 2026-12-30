@@ -31,7 +31,7 @@
   "filterAny": "Any",
   "onlyAttested": "Attested only",
   "noGrammatical": "No grammatical",
-  "settingsPacks": "Language packs",
+  "settingsPacks": "Rhyme language",
   "packInfo": "{lang} · version {version} · {size} MB",
   "langCs": "Czech",
   "settingsWriting": "Writing",
@@ -71,5 +71,15 @@
   "warmupLines": "lines {count}/{total}",
   "warmupRhyme": "rhyme",
   "settingsStats": "Anonymous statistics",
-  "settingsStatsInfo": "They help improve the app. They never contain your texts or anything that identifies you."
+  "settingsStatsInfo": "They help improve the app. They never contain your texts or anything that identifies you.",
+  "langEn": "English",
+  "settingsLangInfo": "Used by the rhymer, the warm-up and new notebooks. Existing notebooks keep their language.",
+  "unlockTitle": "All rhyme languages",
+  "unlockText": "One language is free, the one you write in. A one-time purchase opens the others too, including those still to come.",
+  "unlockBuy": "Unlock for {price}",
+  "unlockRestore": "Restore purchases",
+  "unlockRestored": "Done. If you own the languages, they open in a moment.",
+  "unlockFailed": "That did not work. Please try again.",
+  "unlockUnavailable": "The store is not available now. Please try later.",
+  "editorLocked": "Unlock rhymes in this language"
 }

@@ -99,6 +99,14 @@ After `app_open` of the 3rd, 6th and 11th session: which features this install h
 | `f_share` | bool | yes/no |
 | `features_used` | int | 0–3 |
 
+### `locked_tap`
+
+The offer of other rhyme languages was opened.
+
+| Property | Type | Values |
+|---|---|---|
+| `target` | enum | `language` |
+
 ### `warmup_start`
 
 Today’s warm-up was opened. The words are not sent.
@@ -123,7 +131,7 @@ The editor closed with a changed poem of at least four lines. The text is not se
 
 ### `paywall_view`
 
-Reserved by `ol1n_liveops`; the app has nothing to buy yet and never sends it.
+The offer of other rhyme languages was shown.
 
 | Property | Type | Values |
 |---|---|---|

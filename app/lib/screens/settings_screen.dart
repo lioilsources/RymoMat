@@ -4,6 +4,9 @@ import 'package:ol1n_liveops/ol1n_liveops.dart';
 import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/app_localizations.dart';
+import '../packs/pack_installer.dart';
+import '../purchase/language_access.dart';
+import '../purchase/language_paywall.dart';
 import '../state/providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -15,20 +18,52 @@ class SettingsScreen extends ConsumerWidget {
     final settings =
         ref.watch(settingsProvider).value ?? const WritingSettings();
     final notifier = ref.read(settingsProvider.notifier);
-    final pack = ref.watch(installedPackProvider);
+    final lang = ref.watch(activeLangProvider).value;
+    final access = ref.watch(languageAccessProvider).value;
+    final pack = lang == null
+        ? const AsyncLoading<InstalledPack>()
+        : ref.watch(installedPackProvider(lang));
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: Text(l.tabSettings)),
       body: ListView(
         children: [
           _header(context, l.settingsPacks),
+          RadioGroup<String>(
+            groupValue: lang,
+            onChanged: (v) async {
+              if (v == null) return;
+              final open =
+                  (access?.canUse(v) ?? false) ||
+                  await showLanguagePaywall(context, ref);
+              if (open) await ref.read(rhymeLangProvider.notifier).set(v);
+            },
+            child: Column(
+              children: [
+                for (final code in bundledPacks.keys)
+                  RadioListTile<String>(
+                    value: code,
+                    title: Text(switch (code) {
+                      'cs' => l.langCs,
+                      _ => l.langEn,
+                    }),
+                    secondary: access?.canUse(code) ?? true
+                        ? null
+                        : const Icon(Icons.lock_outline),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(l.settingsLangInfo, style: t.bodySmall),
+          ),
           pack.when(
             loading: () => ListTile(title: Text(l.packLoading)),
             error: (e, _) => ListTile(title: Text(l.packError('$e'))),
             data: (p) => ListTile(
               leading: const Icon(Icons.translate),
-              title: Text(l.langCs),
-              subtitle: Text(
+              title: Text(
                 l.packInfo(
                   p.lang,
                   '${p.version}',
@@ -85,6 +120,8 @@ class SettingsScreen extends ConsumerWidget {
                         Text('${s['license']}', style: t.labelLarge),
                         Text('${s['attribution']}'.trim(), style: t.bodySmall),
                         Text('${s['url']}', style: t.bodySmall),
+                        if (s['notice'] case final String notice)
+                          Text(notice.trim(), style: t.bodySmall),
                       ],
                     ),
                   ),

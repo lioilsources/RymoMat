@@ -37,7 +37,7 @@
   "filterAny": "Libovolně",
   "onlyAttested": "Jen doložené",
   "noGrammatical": "Bez gramatických",
-  "settingsPacks": "Jazykové packy",
+  "settingsPacks": "Jazyk rýmů",
   "packInfo": "{lang} · verze {version} · {size} MB",
   "@packInfo": {"placeholders": {"lang": {"type": "String"}, "version": {"type": "String"}, "size": {"type": "String"}}},
   "langCs": "čeština",
@@ -83,5 +83,16 @@
   "@warmupLines": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "warmupRhyme": "rým",
   "settingsStats": "Anonymní statistiky",
-  "settingsStatsInfo": "Pomáhají zlepšovat appku. Nikdy neobsahují tvoje texty ani nic, podle čeho by tě šlo poznat."
+  "settingsStatsInfo": "Pomáhají zlepšovat appku. Nikdy neobsahují tvoje texty ani nic, podle čeho by tě šlo poznat.",
+  "langEn": "angličtina",
+  "settingsLangInfo": "Platí pro rýmovník, rozcvičku a nové sbírky. Hotové sbírky si nechávají svůj jazyk.",
+  "unlockTitle": "Všechny jazyky rýmů",
+  "unlockText": "Jeden jazyk máš zdarma, ten, ve kterém píšeš. Jednorázový nákup otevře i ostatní, včetně těch, které přibudou.",
+  "unlockBuy": "Odemknout za {price}",
+  "@unlockBuy": {"placeholders": {"price": {"type": "String"}}},
+  "unlockRestore": "Obnovit nákupy",
+  "unlockRestored": "Hotovo. Pokud máš jazyky koupené, odemknou se během chvíle.",
+  "unlockFailed": "Nepovedlo se to. Zkus to prosím znovu.",
+  "unlockUnavailable": "Obchod teď není dostupný. Zkus to později.",
+  "editorLocked": "Rýmy v tomhle jazyce odemkneš tady"
 }

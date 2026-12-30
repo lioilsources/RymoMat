@@ -38,7 +38,7 @@ class _RhymerScreenState extends ConsumerState<RhymerScreen> {
   void _search() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 120), () async {
-      final src = ref.read(rhymeSourceProvider).value;
+      final src = ref.read(currentSourceProvider).value;
       final q = _query.text.trim();
       if (src == null) return;
       final seq = ++_seq;
@@ -60,7 +60,10 @@ class _RhymerScreenState extends ConsumerState<RhymerScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final source = ref.watch(rhymeSourceProvider);
+    final source = ref.watch(currentSourceProvider);
+    ref.listen(currentSourceProvider, (_, next) {
+      if (next.hasValue) _search();
+    });
     final shown = _results
         .where((s) => !_onlyAttested || s.attested > 0)
         .where((s) => !_noGrammatical || !s.grammatical)
