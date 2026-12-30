@@ -9,6 +9,8 @@ import 'package:rymo_editor/rymo_editor.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../liveops.dart';
+import '../purchase/language_access.dart';
+import '../purchase/language_paywall.dart';
 import '../state/providers.dart';
 import '../warmup/warmup.dart';
 import '../warmup/warmup_state.dart';
@@ -102,6 +104,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final l = AppLocalizations.of(context);
     final labels = l.editorLabels;
     final source = ref.watch(rhymeSourceProvider(_lang));
+    // A notebook in a locked language stays editable, only without rhymes.
+    final locked =
+        !(ref.watch(languageAccessProvider).value?.canUse(_lang) ?? true);
     final settings =
         ref.watch(settingsProvider).value ?? const WritingSettings();
     return Scaffold(
@@ -151,7 +156,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                   ).textTheme.bodyLarge?.copyWith(height: 1.5),
                   onRhymesFor: (w) {
                     final src = source.value;
-                    if (src == null) return;
+                    if (src == null || locked) return;
                     RhymeSheet.show(
                       context,
                       source: src,
@@ -162,12 +167,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 ),
               ),
             ),
-            source.when(
-              data: (src) =>
-                  RhymeBar(controller: _text, labels: labels, source: src),
-              loading: () => _status(context, l.packLoading),
-              error: (e, _) => _status(context, l.packError('$e')),
-            ),
+            if (locked)
+              _status(
+                context,
+                l.editorLocked,
+                onTap: () => showLanguagePaywall(context, ref),
+              )
+            else
+              source.when(
+                data: (src) =>
+                    RhymeBar(controller: _text, labels: labels, source: src),
+                loading: () => _status(context, l.packLoading),
+                error: (e, _) => _status(context, l.packError('$e')),
+              ),
           ],
         ),
       ),
@@ -185,11 +197,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     ).showSnackBar(SnackBar(content: Text(l.warmupDone)));
   }
 
-  Widget _status(BuildContext context, String text) => Material(
-    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-    child: SizedBox(
-      height: 48,
-      child: Center(child: Text(text, overflow: TextOverflow.ellipsis)),
-    ),
-  );
+  Widget _status(BuildContext context, String text, {VoidCallback? onTap}) =>
+      Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: SizedBox(
+          height: 48,
+          child: InkWell(
+            onTap: onTap,
+            child: Center(child: Text(text, overflow: TextOverflow.ellipsis)),
+          ),
+        ),
+      );
 }

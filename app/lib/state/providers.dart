@@ -8,6 +8,7 @@ import 'package:rymo_editor/rymo_editor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../packs/pack_installer.dart';
+import '../purchase/language_access.dart';
 import '../storage/notebook_repository.dart';
 
 /// Bundled packs by language; `run/rymo release <lang>` produces the zips.
@@ -72,7 +73,7 @@ final rhymeSourceProvider = FutureProvider.family<RhymeSource, String>(
 /// Source of the current language (rhymer).
 final currentSourceProvider = FutureProvider<RhymeSource>(
   (ref) async => ref.watch(
-    rhymeSourceProvider(await ref.watch(rhymeLangProvider.future)).future,
+    rhymeSourceProvider(await ref.watch(activeLangProvider.future)).future,
   ),
 );
 
@@ -95,7 +96,7 @@ class NotebooksNotifier extends AsyncNotifier<List<NotebookEntry>> {
     String title, {
     List<NotebookPoem> poems = const [],
   }) async {
-    final lang = await ref.read(rhymeLangProvider.future);
+    final lang = await ref.read(activeLangProvider.future);
     final e = await (await _repo).create(
       Notebook(title: title, lang: lang, poems: poems),
     );
@@ -105,6 +106,9 @@ class NotebooksNotifier extends AsyncNotifier<List<NotebookEntry>> {
 
   Future<void> save(String slug, Notebook nb) async {
     await (await _repo).save(slug, nb);
+    if (nb.poems.any((x) => x.text.trim().isNotEmpty)) {
+      await ref.read(languageAccessProvider.notifier).settle(nb.lang);
+    }
     final list = state.value;
     if (list != null) {
       state = AsyncData([

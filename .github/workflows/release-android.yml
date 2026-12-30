@@ -79,8 +79,9 @@ jobs:
         working-directory: app
         env:
           TELEMETRY_KEY: ${{ secrets.TELEMETRY_KEY }}
+          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
           TELEMETRY_HOST: ${{ secrets.TELEMETRY_HOST }}
-        run: flutter build appbundle --release --dart-define=TELEMETRY_KEY="$TELEMETRY_KEY" --dart-define=TELEMETRY_HOST="$TELEMETRY_HOST"
+        run: flutter build appbundle --release --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY" --dart-define=TELEMETRY_KEY="$TELEMETRY_KEY" --dart-define=TELEMETRY_HOST="$TELEMETRY_HOST"
 
       - name: Build release APK
         working-directory: app

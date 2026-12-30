@@ -5,6 +5,8 @@ import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/app_localizations.dart';
 import '../packs/pack_installer.dart';
+import '../purchase/language_access.dart';
+import '../purchase/language_paywall.dart';
 import '../state/providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -16,7 +18,8 @@ class SettingsScreen extends ConsumerWidget {
     final settings =
         ref.watch(settingsProvider).value ?? const WritingSettings();
     final notifier = ref.read(settingsProvider.notifier);
-    final lang = ref.watch(rhymeLangProvider).value;
+    final lang = ref.watch(activeLangProvider).value;
+    final access = ref.watch(languageAccessProvider).value;
     final pack = lang == null
         ? const AsyncLoading<InstalledPack>()
         : ref.watch(installedPackProvider(lang));
@@ -28,8 +31,12 @@ class SettingsScreen extends ConsumerWidget {
           _header(context, l.settingsPacks),
           RadioGroup<String>(
             groupValue: lang,
-            onChanged: (v) {
-              if (v != null) ref.read(rhymeLangProvider.notifier).set(v);
+            onChanged: (v) async {
+              if (v == null) return;
+              final open =
+                  (access?.canUse(v) ?? false) ||
+                  await showLanguagePaywall(context, ref);
+              if (open) await ref.read(rhymeLangProvider.notifier).set(v);
             },
             child: Column(
               children: [
@@ -40,6 +47,9 @@ class SettingsScreen extends ConsumerWidget {
                       'cs' => l.langCs,
                       _ => l.langEn,
                     }),
+                    secondary: access?.canUse(code) ?? true
+                        ? null
+                        : const Icon(Icons.lock_outline),
                   ),
               ],
             ),

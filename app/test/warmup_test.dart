@@ -5,12 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rymo_core/rymo_core.dart';
 import 'package:rymomat/l10n/app_localizations.dart';
+import 'package:rymomat/purchase/language_access.dart';
 import 'package:rymomat/state/providers.dart';
 import 'package:rymomat/storage/notebook_repository.dart';
 import 'package:rymomat/warmup/warmup.dart';
 import 'package:rymomat/warmup/warmup_state.dart';
 import 'package:rymomat/warmup/warmup_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes.dart';
 
 void main() {
   final words = parseWarmupWords(
@@ -86,6 +89,8 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         repositoryProvider.overrideWith((ref) async => NotebookRepository(dir)),
+        languageStoreProvider.overrideWithValue(FakeLanguageStore()),
+        passAccessProvider.overrideWithValue(FakePass()),
       ],
     );
     addTearDown(c.dispose);

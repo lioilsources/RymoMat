@@ -122,7 +122,10 @@ jobs:
         env:
           TELEMETRY_KEY: ${{ secrets.TELEMETRY_KEY }}
           TELEMETRY_HOST: ${{ secrets.TELEMETRY_HOST }}
-        run: flutter build ios --release --no-codesign --dart-define=TELEMETRY_KEY="$TELEMETRY_KEY" --dart-define=TELEMETRY_HOST="$TELEMETRY_HOST"
+          # Ol1n Pass stays off (no SDK, no button) while the key is unset.
+          RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: flutter build ios --release --no-codesign --dart-define=TELEMETRY_KEY="$TELEMETRY_KEY" --dart-define=TELEMETRY_HOST="$TELEMETRY_HOST" --dart-define=RC_IOS_KEY="$RC_IOS_KEY" --dart-define=PASS_KEYCHAIN_GROUP="$IOS_TEAM_ID.com.ol1n.pass"
 
       - name: Archive with manual signing
         env:

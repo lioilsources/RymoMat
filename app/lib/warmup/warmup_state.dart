@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rymo_core/rymo_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../purchase/language_access.dart';
 import '../state/providers.dart';
 import 'warmup.dart';
 
 /// Words of the current language.
 final warmupWordsProvider = FutureProvider<List<WarmupWord>>((ref) async {
-  final lang = await ref.watch(rhymeLangProvider.future);
+  final lang = await ref.watch(activeLangProvider.future);
   return parseWarmupWords(
     await rootBundle.loadString('assets/warmup/$lang.txt'),
   );

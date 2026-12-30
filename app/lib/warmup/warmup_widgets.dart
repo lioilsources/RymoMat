@@ -4,6 +4,7 @@ import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:rymo_core/rymo_core.dart';
 
 import '../l10n/app_localizations.dart';
+import '../purchase/language_access.dart';
 import '../screens/editor_screen.dart';
 import '../state/providers.dart';
 import 'warmup.dart';
@@ -68,7 +69,7 @@ class WarmupCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final date = MaterialLocalizations.of(context).formatShortDate(day);
     await ref.read(notebooksProvider.future);
-    final lang = await ref.read(rhymeLangProvider.future);
+    final lang = await ref.read(activeLangProvider.future);
     final at = await openWarmupPoem(
       ref.read(notebooksProvider.notifier),
       day: day,
