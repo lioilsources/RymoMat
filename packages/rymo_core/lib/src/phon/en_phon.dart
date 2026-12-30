@@ -52,9 +52,6 @@ const Map<String, String> _consonants = {
 };
 
 const String enStress = "'";
-const String enVowels = 'aAuOWYeREiIoQUV';
-
-bool isEnVowel(String c) => enVowels.contains(c);
 
 /// Converts ARPAbet (`R AY1 M`) to the one-character form (`r'Ym`), or null
 /// for an unknown symbol.

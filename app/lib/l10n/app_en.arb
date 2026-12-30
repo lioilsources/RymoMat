@@ -81,5 +81,8 @@
   "unlockRestored": "Done. If you own the languages, they open in a moment.",
   "unlockFailed": "That did not work. Please try again.",
   "unlockUnavailable": "The store is not available now. Please try later.",
-  "editorLocked": "Unlock rhymes in this language"
+  "editorLocked": "Unlock rhymes in this language",
+  "langDe": "German",
+  "langEs": "Spanish",
+  "langPt": "Portuguese"
 }

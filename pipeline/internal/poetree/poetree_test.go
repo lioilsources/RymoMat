@@ -40,12 +40,15 @@ func TestNormalize(t *testing.T) {
 	}
 	f.Close()
 	var got []norm.Poem
-	st, err := Normalize(file, "en", "by-sa", func(p *norm.Poem) error { got = append(got, *p); return nil })
+	st, err := Normalize(file, "en", "", "by-sa", func(p *norm.Poem) error { got = append(got, *p); return nil })
 	if err != nil {
 		t.Fatal(err)
 	}
 	if st.Poems != 1 || st.Duplicates != 2 || st.Lines != 3 {
 		t.Fatalf("stats = %+v", st)
+	}
+	if st, err := Normalize(file, "en", "disco", "by-sa", func(*norm.Poem) error { return nil }); err != nil || st.Poems != 0 || st.OtherCorpus != 3 {
+		t.Errorf("corpus filter: %+v %v", st, err)
 	}
 	p := got[0]
 	if p.Author != "William Blake" || p.DeathYear != 1827 || p.Year != 1794 || p.Work != "Songs of Experience" {

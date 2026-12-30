@@ -94,5 +94,8 @@
   "unlockRestored": "Hotovo. Pokud máš jazyky koupené, odemknou se během chvíle.",
   "unlockFailed": "Nepovedlo se to. Zkus to prosím znovu.",
   "unlockUnavailable": "Obchod teď není dostupný. Zkus to později.",
-  "editorLocked": "Rýmy v tomhle jazyce odemkneš tady"
+  "editorLocked": "Rýmy v tomhle jazyce odemkneš tady",
+  "langDe": "němčina",
+  "langEs": "španělština",
+  "langPt": "portugalština"
 }

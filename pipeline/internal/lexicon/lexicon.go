@@ -85,12 +85,26 @@ func IsEnglishWord(s string) bool {
 	return true
 }
 
+// letters are the characters beyond a-z of the other languages.
+var letters = map[string]string{"de": "äöüß", "es": "áéíóúüñ", "pt": "áàâãçéêíóôõúü"}
+
 // WordFilter returns the word test of a language.
 func WordFilter(lang string) func(string) bool {
 	if lang == "en" {
 		return IsEnglishWord
 	}
-	return IsCzechWord
+	extra, ok := letters[lang]
+	if !ok {
+		return IsCzechWord
+	}
+	return func(s string) bool {
+		for _, r := range s {
+			if (r < 'a' || r > 'z') && !strings.ContainsRune(extra, r) {
+				return false
+			}
+		}
+		return s != ""
+	}
 }
 
 // ReadFrequencyWords parses "word count" lines (hermitdave/FrequencyWords).

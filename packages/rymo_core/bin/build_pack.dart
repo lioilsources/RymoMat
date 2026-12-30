@@ -40,19 +40,25 @@ void main(List<String> args) {
               r.length > 6 ? int.tryParse(r[6]) : null,
             ),
         ];
+  // Lexicon languages: pronunciations of all words (plan R5).
+  final dict = opt['phon'] == null
+      ? null
+      : readPronunciations(lang, opt['phon']!);
   final excFile = File(opt['exc'] ?? p.join(dir, 'exc.tsv'));
   final exc = <String, String>{
     if (excFile.existsSync())
       for (final r in _tsv(excFile.path)) r[0]: r[1],
-    // English: pronunciations of all words (plan R5).
-    if (opt['cmudict'] case final dict?)
-      ...parseCmudict(File(dict).readAsLinesSync()),
+    ...?dict?.phon,
   };
-  if (opt.containsKey('cmudict')) {
-    lexicon.addAll([
-      for (final w in exc.keys)
-        if (enContraction.hasMatch(w)) LexEntry(w, 1000),
-    ]);
+  if (dict != null) {
+    // Words the corpus never tagged still need their capital (German).
+    for (var i = 0; i < lexicon.length; i++) {
+      final e = lexicon[i];
+      if (e.tag == null && dict.nouns.contains(e.form)) {
+        lexicon[i] = LexEntry(e.form, e.freq, lemma: e.lemma, tag: 'NN');
+      }
+    }
+    lexicon.addAll([for (final w in dict.extra) LexEntry(w, 1000)]);
   }
   final srcFile = File(p.join(dir, 'sources.json'));
   final sources = srcFile.existsSync() ? srcFile.readAsStringSync() : '[]';

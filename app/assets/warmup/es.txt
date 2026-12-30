@@ -1,0 +1,118 @@
+# Warm-up words: word [stem,stem…]. A stem is matched at the start of a word,
+# so inflected forms count. Default stem = word without its final vowel.
+night
+noche
+río rio
+piedra
+estrella
+ventana
+camino
+silencio silenci
+viento
+sombra
+lluvia lluvi
+nieve
+escarcha
+sol sol,soles
+luna
+nube
+mar mar,mares
+barco
+isla
+puerto
+puente
+torre
+campana
+reloj
+espejo
+llave
+puerta
+escalera
+tejado
+fuego
+ceniza
+vela vela,velas
+lámpara lampar
+mesa mesa,mesas
+pan pan,panes
+sal sal,sales
+vino vino,vinos
+miel miel
+manzana
+pera pera,peras
+árbol arbol
+raíz raiz,raic
+hoja
+hierba
+rosa rosa,rosas
+espina
+prado
+campo
+colina
+montaña montan
+roca
+cueva
+pozo pozo,pozos
+fuente
+arroyo
+lago lago,lagos
+niebla
+rocío roci
+mañana manan
+tarde tarde,tardes
+medianoche
+otoño oton
+invierno
+primavera
+verano
+búho buho
+cuervo
+lobo lobo,lobos,loba
+zorro
+ciervo
+caballo
+abeja
+mariposa
+araña aran
+pez pez,peces
+ala ala,alas
+pluma
+libro
+carta
+palabra
+canción cancion
+violín violin
+baile bail
+sueño suen
+corazón corazon
+mano mano,manos
+ojo ojo,ojos
+voz voz,voces
+sonrisa
+lágrima lagrim
+beso beso,besos
+secreto
+ciudad
+calle
+tren tren,trenes
+estación estacion
+maleta
+mapa mapa,mapas
+brújula brujul
+jardín jardin
+valla
+casa casa,casas
+cuarto
+infancia infanci
+color
+plata
+oro oro,oros
+polvo
+cristal
+hilo hilo,hilos
+aguja
+abrigo
+sombrero
+anillo
+castillo
+rey rey,reyes

@@ -1,9 +1,9 @@
-// Attested English rhyme pairs from an unannotated corpus. A pair counts when
+// Attested rhyme pairs from an unannotated corpus. A pair counts when
 // two line ends of one stanza at most four lines apart rhyme by
 // pronunciation, so no external rhyme tagger is needed.
 //
-//   dart run rymo_core:pairs_en --norm work/norm/poetree-en.jsonl \
-//     --cmudict work/raw/cmudict/cmudict.dict --dir work/en [--year 2026]
+//   dart run rymo_core:pairs --lang en --norm work/norm/poetree-en.jsonl \
+//     --dir work/en [--phon work/raw/cmudict/cmudict.dict] [--year 2026]
 import 'dart:convert';
 import 'dart:io';
 
@@ -28,8 +28,15 @@ Future<void> main(List<String> args) async {
 
   final year = int.parse(arg('year', '${DateTime.now().year}'));
   final dir = arg('dir');
-  final lexicon = parseCmudict(File(arg('cmudict')).readAsLinesSync());
-  final profile = EnglishProfile(lexicon);
+  final lang = arg('lang');
+  final lexical = isLexiconLanguage(lang);
+  final profile = profileFor(
+    lang,
+    lexical ? readPronunciations(lang, arg('phon')).phon : const {},
+  );
+  // The form a pair is stored under; null when it cannot be in the pack.
+  String? form(LineEnd e) =>
+      profile is LexiconProfile ? profile.known(e.word) : e.word;
   final pairs = <(String, String), _Pair>{};
   var poems = 0;
   final lines = File(
@@ -49,18 +56,15 @@ Future<void> main(List<String> args) async {
       for (var i = 0; i < ends.length; i++) {
         for (var j = i + 1; j < ends.length && j - i <= _window; j++) {
           final a = ends[i], b = ends[j];
-          if (a.word == b.word ||
-              !lexicon.containsKey(a.word) ||
-              !lexicon.containsKey(b.word)) {
-            continue;
-          }
+          final wa = form(a), wb = form(b);
+          if (wa == null || wb == null || wa == wb) continue;
           final level = profile.classifyKeys(a.phon, a.keys, b.phon, b.keys);
           if (level == RhymeLevel.identical ||
               !level.atLeast(RhymeLevel.weak)) {
             continue;
           }
-          final swap = a.word.compareTo(b.word) > 0;
-          final key = swap ? (b.word, a.word) : (a.word, b.word);
+          final swap = wa.compareTo(wb) > 0;
+          final key = swap ? (wb, wa) : (wa, wb);
           if (seen.add(key)) {
             final e = pairs.putIfAbsent(key, _Pair.new);
             e.n++;

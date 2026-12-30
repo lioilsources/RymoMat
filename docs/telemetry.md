@@ -19,7 +19,7 @@ Sent with every event.
 |---|---|---|
 | `app_version` | enum | the app version (set from the release tag) |
 | `platform` | enum | `ios`, `android`, `macos`, `windows`, `linux`, `other` |
-| `lang` | enum | `cs`, `en` |
+| `lang` | enum | `cs`, `de`, `en`, `es`, `pt` |
 | `session_band` | enum | `1`, `2`, `3-5`, `6-10`, `11+` |
 | `days_band` | enum | `0`, `1`, `2-6`, `7-29`, `30+`, `pre` |
 | `first_session` | bool | yes/no |

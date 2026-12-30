@@ -98,6 +98,7 @@ class SuggestCore {
     final tRow = pack.word(end.word);
     final tTail = _tail(end.word);
 
+    final assonance = q.assonance || profile.assonanceIsRhyme;
     final seen = <String>{end.word};
     final layers = <List<Suggestion>>[];
 
@@ -107,8 +108,13 @@ class SuggestCore {
       if (q.syllables != null && w.syl != q.syllables) return null;
       final wk = profile.keysFor(w.phon);
       final lvl = profile.classifyKeys(end.phon, tk, w.phon, wk);
-      if (lvl == RhymeLevel.none || !lvl.atLeast(q.minLevel)) return null;
-      if (lvl == RhymeLevel.assonance && !q.assonance && attested == 0) {
+      if (lvl == RhymeLevel.none) return null;
+      if (lvl == RhymeLevel.assonance) {
+        // Offered on its own terms, unless only stronger rhymes are wanted.
+        final wanted = q.minLevel.index >= RhymeLevel.loose.index;
+        if (!wanted || (!assonance && attested == 0)) return null;
+        if (!assonance && !lvl.atLeast(q.minLevel)) return null;
+      } else if (!lvl.atLeast(q.minLevel)) {
         return null;
       }
       final gram =
@@ -118,7 +124,7 @@ class SuggestCore {
           profile.hasGrammaticalEnding(w.form, w.syl) &&
           _tail(w.form) == tTail;
       return Suggestion(
-        word: w.form,
+        word: profile.display(w.form, w.gram),
         level: lvl,
         common: RhymeProfile.commonSuffix(end.phon, w.phon),
         attested: attested,
@@ -169,7 +175,7 @@ class SuggestCore {
     }
     layer(loose);
     // e) assonance
-    if (q.assonance && tk.as2 != null) {
+    if (assonance && tk.as2 != null) {
       final fa = pack.fam(FamLevel.as2, tk.as2!);
       if (fa != null) {
         layer(pack.wordsInFam(FamLevel.as2, fa.id, 200).map((w) => (w, 0)));
@@ -179,7 +185,9 @@ class SuggestCore {
     final all = [for (final l in layers) ...l];
     if (q.prefix.isNotEmpty) {
       final p = profile.normalize(q.prefix);
-      final filtered = all.where((s) => s.word.startsWith(p)).toList();
+      final filtered = all
+          .where((s) => s.word.toLowerCase().startsWith(p))
+          .toList();
       if (filtered.isNotEmpty) return filtered.take(q.limit).toList();
       return all.take(q.limit).map((s) => s._withPrefixIgnored()).toList();
     }

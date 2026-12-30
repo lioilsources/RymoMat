@@ -1,0 +1,117 @@
+# Warm-up words: word [stem,stem…]. A stem is matched at the start of a word,
+# so inflected forms count. Default stem = word without its final vowel.
+night
+noite
+rio rio,rios
+pedra
+estrela
+janela
+caminho
+silêncio silenci
+vento
+sombra
+chuva
+neve
+geada
+sol sol,sois
+lua lua,luas
+nuvem nuve
+mar mar,mares
+barco
+ilha
+porto
+ponte
+torre
+sino sino,sinos
+relógio relogi
+espelho
+chave
+porta
+escada
+telhado
+fogo fogo,fogos
+cinza
+vela vela,velas
+lâmpada lampad
+mesa mesa,mesas
+pão pao,paes
+sal sal,sais
+vinho
+mel mel
+maçã maca
+pera pera,peras
+árvore arvor
+raiz raiz
+folha
+erva
+rosa rosa,rosas
+espinho
+prado
+campo
+colina
+montanha
+rocha
+caverna
+poço poco,pocos
+fonte
+riacho
+lago lago,lagos
+névoa nevoa
+orvalho
+manhã manha
+tarde tarde,tardes
+madrugada
+outono
+inverno
+primavera
+verão vera,verao
+coruja
+corvo
+lobo lobo,lobos,loba
+raposa
+veado
+cavalo
+abelha
+borboleta
+aranha
+peixe
+asa asa,asas
+pena pena,penas
+livro
+carta
+palavra
+canção canc
+violino
+dança danc
+sonho
+coração corac
+mão mao,maos
+olho
+voz voz,vozes
+sorriso
+lágrima lagrim
+beijo
+segredo
+cidade
+rua rua,ruas
+trem trem,trens
+estação estac
+mala mala,malas
+mapa mapa,mapas
+bússola bussol
+jardim jardi
+cerca
+casa casa,casas
+quarto
+infância infanci
+cor cor,cores
+prata
+ouro ouro,ouros
+vidro
+fio fio,fios
+agulha
+casaco
+chapéu chape
+anel anel,aneis
+castelo
+rei rei,reis

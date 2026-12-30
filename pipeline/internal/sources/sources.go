@@ -18,6 +18,8 @@ type Source struct {
 	LicenseClass string `yaml:"license_class" json:"license_class"`
 	Attribution  string `yaml:"attribution" json:"attribution"`
 	CiteText     bool   `yaml:"cite_text" json:"cite_text"`
+	// Corpus limits a mixed archive to one part with this licence.
+	Corpus string `yaml:"corpus,omitempty" json:"corpus,omitempty"`
 	// Notice is a license text that must travel with the data (BSD).
 	Notice string `yaml:"notice,omitempty" json:"notice,omitempty"`
 }
