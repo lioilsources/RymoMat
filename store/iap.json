@@ -1,0 +1,13 @@
+{
+  "products": [
+    {
+      "product_id": "com.ol1n.rymomat.pack.all",
+      "price_usd": "4.99",
+      "reference_name": "All rhyme languages",
+      "localizations": {
+        "en-US": {"name": "All rhyme languages", "description": "Opens every rhyme language, now and later."},
+        "cs": {"name": "Všechny jazyky rýmů", "description": "Otevře všechny jazyky rýmů, i budoucí."}
+      }
+    }
+  ]
+}
