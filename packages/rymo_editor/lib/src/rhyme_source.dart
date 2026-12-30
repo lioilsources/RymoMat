@@ -8,13 +8,8 @@ abstract class RhymeSource {
   Future<List<Citation>> citations(String wordA, String wordB);
 
   /// Rhyme level of two line ends (no database access).
-  RhymeLevel classify(LineEnd a, LineEnd b) {
-    final p = profile;
-    if (p is CzechProfile) {
-      return p.classifyKeys(a.phon, a.keys, b.phon, b.keys);
-    }
-    return p.classify(a.phon, b.phon);
-  }
+  RhymeLevel classify(LineEnd a, LineEnd b) =>
+      profile.classifyKeys(a.phon, a.keys, b.phon, b.keys);
 }
 
 /// [RhymeSource] backed by a [RhymeEngine].

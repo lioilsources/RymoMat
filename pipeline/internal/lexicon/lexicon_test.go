@@ -8,7 +8,7 @@ import (
 )
 
 func TestBuild(t *testing.T) {
-	c := NewCounter()
+	c := NewCounter("cs")
 	p := &norm.Poem{Words: [][][]norm.Token{{{
 		{Form: "Máj", Lemma: "máj", Tag: "NNIS1-----A----"},
 		{Form: "máj", Lemma: "máj", Tag: "NNIS1-----A----"},
@@ -16,7 +16,7 @@ func TestBuild(t *testing.T) {
 		{Form: "–"},
 	}}}}
 	c.AddPoem(p)
-	fl, total, err := ReadFrequencyWords(strings.NewReader("máj 10\nauto 90\nok! 5\n"))
+	fl, total, err := ReadFrequencyWords(strings.NewReader("máj 10\nauto 90\nok! 5\n"), IsCzechWord)
 	if err != nil || total != 105 || len(fl) != 2 {
 		t.Fatalf("freq list = %v %d %v", fl, total, err)
 	}
@@ -33,5 +33,17 @@ func TestBuild(t *testing.T) {
 	// máj: corpus 2/3 = 666666667 per billion beats list 10/105.
 	if got["máj"].Freq != 666666667 {
 		t.Errorf("freq = %d", got["máj"].Freq)
+	}
+}
+
+func TestWordFilter(t *testing.T) {
+	en := WordFilter("en")
+	for w, want := range map[string]bool{"don't": true, "love": true, "'tis": false, "café": false, "": false} {
+		if en(w) != want {
+			t.Errorf("en(%q) = %v", w, !want)
+		}
+	}
+	if !WordFilter("cs")("řeka") {
+		t.Error("cs rejects řeka")
 	}
 }

@@ -87,6 +87,11 @@ func Attribution(lang string, srcs []sources.Source) string {
 	for _, s := range srcs {
 		fmt.Fprintf(&b, "- **%s** (%s), %s — %s\n", s.ID, s.URL, s.License, strings.TrimSpace(s.Attribution))
 	}
+	for _, s := range srcs {
+		if s.Notice != "" {
+			fmt.Fprintf(&b, "\n## %s\n\n%s\n", s.ID, strings.TrimSpace(s.Notice))
+		}
+	}
 	return b.String()
 }
 

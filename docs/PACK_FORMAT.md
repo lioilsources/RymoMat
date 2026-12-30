@@ -13,7 +13,11 @@ Schéma je v `packages/rymo_core/lib/src/pack/schema.dart` (`packSchemaVersion =
 | `word` | tvar, fonémy, slabiky, `freq` (na miliardu tokenů), `lemma` (číslo), `gram` (kód poziční značky), odkazy na rodiny |
 | `pair` | doložené páry v obou směrech: `n` výskytů, `authors` různých autorů |
 | `cite` | citace párů (`a < b`, `k` = 0..1): dva verše, autor, dílo, rok |
-| `exc` | výjimky G2P `form → phon` |
+| `exc` | výjimky G2P `form → phon`; u lexikonových jazyků výslovnost slov, která se nenabízejí |
+
+Jazyky: `cs` počítá výslovnost pravidly. `en` je lexikonový: výslovnost všech slov nese pack
+(CMUdict), neznámé slovo se odhadne podle nejdelší shodné psané přípony. Klíče `en`: `f2` od
+přízvučné samohlásky do konce, `f1` od poslední samohlásky, fonémy v `lib/src/phon/en_phon.dart`.
 
 Indexy: `word_f1`, `word_f2` (a volitelně `word_as`) podle `(rodina, freq DESC)`, `fam_loose`.
 

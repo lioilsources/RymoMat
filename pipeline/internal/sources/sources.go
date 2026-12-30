@@ -18,6 +18,8 @@ type Source struct {
 	LicenseClass string `yaml:"license_class" json:"license_class"`
 	Attribution  string `yaml:"attribution" json:"attribution"`
 	CiteText     bool   `yaml:"cite_text" json:"cite_text"`
+	// Notice is a license text that must travel with the data (BSD).
+	Notice string `yaml:"notice,omitempty" json:"notice,omitempty"`
 }
 
 // Registry is the parsed sources.yaml.
@@ -35,7 +37,7 @@ func Load(path string) (Registry, error) {
 	}
 	for _, s := range r {
 		switch s.LicenseClass {
-		case "pd", "by-sa", "nc", "unknown":
+		case "pd", "permissive", "by-sa", "nc", "unknown":
 		default:
 			return nil, fmt.Errorf("source %s: invalid license_class %q", s.ID, s.LicenseClass)
 		}

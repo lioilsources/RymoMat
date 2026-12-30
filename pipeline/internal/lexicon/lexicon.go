@@ -26,14 +26,15 @@ type analysis struct{ lemma, tag string }
 
 // Counter accumulates corpus counts.
 type Counter struct {
+	isWord func(string) bool
 	counts map[string]int
 	ana    map[string]map[analysis]int
 	total  int
 }
 
-// NewCounter returns an empty counter.
-func NewCounter() *Counter {
-	return &Counter{counts: map[string]int{}, ana: map[string]map[analysis]int{}}
+// NewCounter returns an empty counter for a language.
+func NewCounter(lang string) *Counter {
+	return &Counter{isWord: WordFilter(lang), counts: map[string]int{}, ana: map[string]map[analysis]int{}}
 }
 
 // AddPoem counts all word tokens of a poem.
@@ -42,7 +43,7 @@ func (c *Counter) AddPoem(p *norm.Poem) {
 		for _, l := range st {
 			for _, t := range l {
 				f := strings.ToLower(t.Form)
-				if !IsCzechWord(f) {
+				if !c.isWord(f) {
 					continue
 				}
 				c.counts[f]++
@@ -71,8 +72,29 @@ func IsCzechWord(s string) bool {
 	return true
 }
 
+// IsEnglishWord accepts lowercase a-z words with apostrophes only inside (don't).
+func IsEnglishWord(s string) bool {
+	if s == "" || s[0] == '\'' || s[len(s)-1] == '\'' {
+		return false
+	}
+	for _, r := range s {
+		if (r < 'a' || r > 'z') && r != '\'' {
+			return false
+		}
+	}
+	return true
+}
+
+// WordFilter returns the word test of a language.
+func WordFilter(lang string) func(string) bool {
+	if lang == "en" {
+		return IsEnglishWord
+	}
+	return IsCzechWord
+}
+
 // ReadFrequencyWords parses "word count" lines (hermitdave/FrequencyWords).
-func ReadFrequencyWords(r io.Reader) (map[string]int, int, error) {
+func ReadFrequencyWords(r io.Reader, isWord func(string) bool) (map[string]int, int, error) {
 	out := map[string]int{}
 	total := 0
 	sc := bufio.NewScanner(r)
@@ -87,7 +109,7 @@ func ReadFrequencyWords(r io.Reader) (map[string]int, int, error) {
 		}
 		total += n
 		w := strings.ToLower(parts[0])
-		if IsCzechWord(w) {
+		if isWord(w) {
 			out[w] += n
 		}
 	}

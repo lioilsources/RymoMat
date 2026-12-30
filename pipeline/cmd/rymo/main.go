@@ -20,6 +20,7 @@ import (
 	"github.com/lioilsources/RymoMat/pipeline/internal/lexicon"
 	"github.com/lioilsources/RymoMat/pipeline/internal/norm"
 	"github.com/lioilsources/RymoMat/pipeline/internal/pairs"
+	"github.com/lioilsources/RymoMat/pipeline/internal/poetree"
 	"github.com/lioilsources/RymoMat/pipeline/internal/release"
 	"github.com/lioilsources/RymoMat/pipeline/internal/sources"
 )
@@ -177,8 +178,8 @@ func (e *env) normalize(args []string) error {
 	if err != nil {
 		return err
 	}
-	if id != "kcv" {
-		return fmt.Errorf("normalize %s: only kcv is implemented (M0)", id)
+	if id != "kcv" && id != "poetree-en" {
+		return fmt.Errorf("normalize %s: only kcv and poetree-en are implemented", id)
 	}
 	if err := os.MkdirAll(filepath.Join(e.work, "norm"), 0o755); err != nil {
 		return err
@@ -188,14 +189,23 @@ func (e *env) normalize(args []string) error {
 	if err != nil {
 		return err
 	}
-	st, err := kcv.Normalize(filepath.Join(e.work, "raw", id), s.LicenseClass, w.Write)
+	var poems, duplicates, lines int
+	if id == "kcv" {
+		var st kcv.Stats
+		st, err = kcv.Normalize(filepath.Join(e.work, "raw", id), s.LicenseClass, w.Write)
+		poems, duplicates, lines = st.Poems, st.Duplicates, st.Lines
+	} else {
+		var st poetree.Stats
+		st, err = poetree.Normalize(filepath.Join(e.work, "raw", id, path.Base(s.URL)), s.Lang, s.LicenseClass, w.Write)
+		poems, duplicates, lines = st.Poems, st.Duplicates, st.Lines
+	}
 	if cerr := w.Close(); err == nil {
 		err = cerr
 	}
 	if err != nil {
 		return err
 	}
-	slog.Info("normalize", "id", id, "books", st.Books, "poems", st.Poems, "duplicates", st.Duplicates, "lines", st.Lines, "out", out)
+	slog.Info("normalize", "id", id, "poems", poems, "duplicates", duplicates, "lines", lines, "out", out)
 	return nil
 }
 
@@ -226,7 +236,7 @@ func (e *env) lexicon(args []string) error {
 	if len(corpora) == 0 {
 		return fmt.Errorf("lexicon %s: no normalized corpus in work/norm", lang)
 	}
-	c := lexicon.NewCounter()
+	c := lexicon.NewCounter(lang)
 	for _, s := range corpora {
 		if err := norm.Each(filepath.Join(e.work, "norm", s.ID+".jsonl"), func(p *norm.Poem) error {
 			c.AddPoem(p)
@@ -242,7 +252,7 @@ func (e *env) lexicon(args []string) error {
 		if err != nil {
 			return fmt.Errorf("frequency list %s missing, run rymo fetch %s: %w", s.ID, s.ID, err)
 		}
-		m, total, err := lexicon.ReadFrequencyWords(f)
+		m, total, err := lexicon.ReadFrequencyWords(f, lexicon.WordFilter(lang))
 		f.Close()
 		if err != nil {
 			return err
@@ -251,6 +261,14 @@ func (e *env) lexicon(args []string) error {
 			freqList[k] += v
 		}
 		freqTotal += total
+		used = append(used, s)
+	}
+	// English pronunciations end up in the pack, so their source is credited.
+	if lang == "en" {
+		s, err := e.reg.Get(cmudictID)
+		if err != nil {
+			return err
+		}
 		used = append(used, s)
 	}
 	entries := lexicon.Build(c, freqList, freqTotal, *minCorpus)
@@ -280,6 +298,15 @@ func (e *env) pairs(args []string) error {
 	_ = fs.Parse(args[1:])
 	corpora, _ := e.langSources(lang)
 	dir := filepath.Join(e.work, lang)
+	if lang == "en" {
+		// No rhyme annotation in the corpus: rymo_core finds the pairs by
+		// pronunciation (only it may compute phonemes, plan R2).
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+		return e.dart("rymo_core:pairs_en", "--norm", filepath.Join(e.work, "norm", "poetree-en.jsonl"),
+			"--cmudict", e.cmudict(), "--dir", dir, "--year", fmt.Sprint(*year))
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
@@ -312,6 +339,12 @@ func (e *env) pairs(args []string) error {
 	return nil
 }
 
+const cmudictID = "cmudict"
+
+func (e *env) cmudict() string {
+	return filepath.Join(e.work, "raw", cmudictID, "cmudict.dict")
+}
+
 func (e *env) dart(args ...string) error {
 	return run(filepath.Join(e.root, "packages", "rymo_core"), "dart", append([]string{"run"}, args...)...)
 }
@@ -326,6 +359,9 @@ func (e *env) pack(args []string) error {
 	if exc := filepath.Join(e.root, "pipeline", "data", "exc_"+lang+".tsv"); fileExists(exc) {
 		a = append(a, "--exc", exc)
 	}
+	if lang == "en" {
+		a = append(a, "--cmudict", e.cmudict())
+	}
 	extra := args[1:]
 	if len(extra) == 0 {
 		extra = packLevers[lang]
@@ -339,6 +375,9 @@ func (e *env) eval(args []string) error {
 		return err
 	}
 	dir := filepath.Join(e.work, lang)
+	if lang == "en" {
+		return e.dart("rymo_core:eval_en", "--pack", filepath.Join(dir, "en.rpack"), "--out", filepath.Join(e.root, "docs", "eval_en.md"))
+	}
 	return e.dart("rymo_core:eval", "--pack", filepath.Join(dir, lang+".rpack"), "--dir", dir,
 		"--out", filepath.Join(e.root, "docs", "eval_"+lang+".md"))
 }
@@ -375,6 +414,7 @@ func (e *env) release(args []string) error {
 // budget; measured in docs/M0_REPORT.md. Explicit arguments replace them.
 var packLevers = map[string][]string{
 	"cs": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
+	"en": {"--no-as-index", "--max-partners", "30", "--max-cites", "100000"},
 }
 
 func fileExists(p string) bool {
