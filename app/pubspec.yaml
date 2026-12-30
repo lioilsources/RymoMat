@@ -45,6 +45,8 @@ flutter:
     # cs rhyme pack, `run/rymo release cs` → work/release/cs-v1.zip (gitignored,
     # CI fetches it from the rymomat-packs release). Extracted on first launch.
     - assets/packs/
+    # Daily warm-up words per language.
+    - assets/warmup/
 
 flutter_launcher_icons:
   image_path: assets/icon/icon.png

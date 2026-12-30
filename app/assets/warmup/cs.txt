@@ -1,0 +1,121 @@
+# Warm-up words: word [stem,stem…]. A stem is matched without diacritics at the
+# start of a word, so inflected forms count. Default stem = word without its
+# final vowel. Only words with a stable stem and plenty of rhymes belong here.
+noc
+řeka rek,rece
+kámen kamen
+hvězda hvezd
+okno okn,oken
+cesta cest
+ticho tich
+vítr vitr,vetr
+stín
+déšť dest
+sníh snih,sneh
+mráz mraz
+slunce slun
+měsíc mesic
+oblak
+moře mor
+loď lod
+ostrov
+přístav pristav
+most
+věž vez
+zvon
+hodiny hodin
+zrcadlo zrcad
+klíč klic
+dveře dver
+schody schod
+střecha strech,strese
+komín komin
+oheň ohen,ohn
+popel
+svíčka svic
+lampa lamp
+stůl stul,stol
+chléb chleb
+sůl sul,sol
+víno vin
+med
+jablko jabl
+hruška hrus
+strom
+kořen koren
+list
+tráva trav
+růže ruz
+trn
+kopřiva kopriv
+louka louk,louc
+pole pol
+kopec kopec,kopc
+hora hor
+skála skal
+jeskyně jeskyn
+studna stud
+pramen
+potok potok,potoc
+rybník rybnik,rybnic
+mlha mlh
+rosa ros
+ráno ran
+večer vecer
+půlnoc pulnoc
+podzim
+zima zim
+jaro jar
+léto let
+sova sov
+havran
+vlk vlk,vlc
+liška lisk,lisc,lisek
+jelen
+kůň kun,kon
+včela vcel
+motýl motyl
+pavouk pavou
+ryba ryb
+křídlo kridl,kridel
+pero per
+kniha knih,knize
+dopis
+slovo slov
+píseň pisen,pisn
+housle housl
+tanec tanec,tanc
+sen sen,snu,sny,sne
+srdce srdc,srdec
+ruka ruk,ruce
+dlaň dlan
+oči oci,oko,oka
+hlas
+smích smich
+slza slz
+polibek polib
+tajemství tajemstv
+město mest
+ulice ulic
+vlak
+nádraží nadraz
+kufr
+mapa map
+kompas
+zahrada zahrad
+plot
+dům dum,dom
+pokoj
+dětství detstv
+barva barv,barev
+stříbro stribr
+zlato zlat
+prach
+sklo skl,skel
+nit nit
+jehla jehl,jehel
+kabát kabat
+klobouk klobou
+prsten
+hrad
+král kral

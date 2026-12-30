@@ -60,5 +60,14 @@
   "editorCitations": "Examples from poetry",
   "editorNoCitations": "No example verses",
   "editorInsert": "Insert",
-  "settingsRateApp": "Rate the app"
+  "settingsRateApp": "Rate the app",
+  "warmupTitle": "Poet’s warm-up",
+  "warmupNotebook": "Warm-ups",
+  "warmupTask": "Write four lines, use all three words in any form and make at least two lines rhyme.",
+  "warmupStart": "Start",
+  "warmupOpen": "Open",
+  "warmupDone": "Today’s warm-up is done.",
+  "warmupStreak": "{count, plural, one{1 day in a row} other{{count} days in a row}}",
+  "warmupLines": "lines {count}/{total}",
+  "warmupRhyme": "rhyme"
 }
