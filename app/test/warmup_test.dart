@@ -18,13 +18,18 @@ void main() {
   );
   final profile = CzechProfile();
 
-  test('the word list is clean and every word matches its own stem', () {
-    expect(words.length, greaterThanOrEqualTo(90));
-    expect(words.map((w) => w.word).toSet().length, words.length);
-    for (final w in words) {
-      expect(w.usedIn([slugify(w.word)]), isTrue, reason: w.word);
-    }
-  });
+  for (final lang in bundledPacks.keys) {
+    test('$lang words are unique and match their own stem', () {
+      final list = parseWarmupWords(
+        File('assets/warmup/$lang.txt').readAsStringSync(),
+      );
+      expect(list.length, greaterThanOrEqualTo(90));
+      expect(list.map((w) => w.word).toSet().length, list.length);
+      for (final w in list) {
+        expect(w.usedIn([slugify(w.word)]), isTrue, reason: w.word);
+      }
+    });
+  }
 
   test('a day is stable and a round repeats no word', () {
     final day = DateTime(2026, 12, 30, 23, 59);
@@ -89,6 +94,7 @@ void main() {
       final at = await openWarmupPoem(
         c.read(notebooksProvider.notifier),
         day: DateTime(2026, 12, day),
+        lang: 'cs',
         notebookTitle: 'Rozcvičky',
         poemTitle: title,
       );

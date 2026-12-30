@@ -1,0 +1,116 @@
+# Warm-up words: word [stem,stem…]. A stem is matched at the start of a word,
+# so inflected forms count. Default stem = word without its final vowel.
+night
+river
+stone ston
+star
+window
+road
+silence silen
+wind
+shadow
+rain
+snow
+frost
+sun
+moon
+cloud
+sea sea,seas
+ship
+island
+harbor
+bridge bridg
+tower
+bell
+clock
+mirror
+key key,keys
+door
+stairs stair
+roof
+chimney
+fire fire,fires,fiery
+ash
+candle candl
+lamp
+table tabl
+bread
+salt
+wine wine,wines
+honey
+apple appl
+tree
+root
+leaf leaf,leav
+grass
+rose rose,roses
+thorn
+meadow
+field
+hill
+mountain
+rock
+cave cave,caves
+well
+spring
+stream
+lake lake,lakes
+mist
+dew
+morning
+evening
+autumn
+winter
+summer
+owl
+raven
+wolf wolf,wolv
+fox
+deer
+horse hors
+bee bee,bees
+moth
+spider
+fish
+wing
+feather
+book
+letter
+word
+song
+violin
+dance danc
+dream
+heart
+hand
+palm
+eye eye,eyes
+voice voic
+smile smil
+tear tear,tears
+kiss
+secret
+city city,citie
+street
+train
+station
+suitcase suitcas
+map map,maps
+compass
+garden
+fence fenc
+house hous
+room
+childhood
+color color,colour
+silver
+gold
+dust
+glass
+thread
+needle needl
+coat
+hat hat,hats
+ring
+castle castl
+king

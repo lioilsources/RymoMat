@@ -68,9 +68,11 @@ class WarmupCard extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final date = MaterialLocalizations.of(context).formatShortDate(day);
     await ref.read(notebooksProvider.future);
+    final lang = await ref.read(rhymeLangProvider.future);
     final at = await openWarmupPoem(
       ref.read(notebooksProvider.notifier),
       day: day,
+      lang: lang,
       notebookTitle: l.warmupNotebook,
       poemTitle: '$date: ${words.map((w) => w.word).join(', ')}',
     );

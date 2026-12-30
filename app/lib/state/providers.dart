@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:rymo_core/rymo_core.dart';
@@ -9,24 +10,70 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../packs/pack_installer.dart';
 import '../storage/notebook_repository.dart';
 
-/// Bundled packs; `run/rymo release cs` produces the zip.
-const bundledPacks = ['assets/packs/cs-v1.zip'];
+/// Bundled packs by language; `run/rymo release <lang>` produces the zips.
+const bundledPacks = {
+  'cs': 'assets/packs/cs-v1.zip',
+  'en': 'assets/packs/en-v1.zip',
+};
 
-final installedPackProvider = FutureProvider<InstalledPack>((ref) async {
+/// Language to start with: Czech for Czech and Slovak devices, else English.
+String defaultRhymeLang(Iterable<Locale> device) =>
+    const {'cs', 'sk'}.contains(device.firstOrNull?.languageCode) ? 'cs' : 'en';
+
+/// Language of the rhymer, the warm-up and new notebooks. An existing
+/// notebook keeps its own.
+class RhymeLangNotifier extends AsyncNotifier<String> {
+  static const _key = 'rhymeLang';
+
+  @override
+  Future<String> build() async {
+    final saved = (await SharedPreferences.getInstance()).getString(_key);
+    if (bundledPacks.containsKey(saved)) return saved!;
+    // Whoever wrote before languages existed wrote in Czech.
+    final repo = await ref.read(repositoryProvider.future);
+    if (repo.dir.existsSync()) return 'cs';
+    return defaultRhymeLang(WidgetsBinding.instance.platformDispatcher.locales);
+  }
+
+  Future<void> set(String lang) async {
+    state = AsyncData(lang);
+    await (await SharedPreferences.getInstance()).setString(_key, lang);
+  }
+}
+
+final rhymeLangProvider = AsyncNotifierProvider<RhymeLangNotifier, String>(
+  RhymeLangNotifier.new,
+);
+
+final installedPackProvider = FutureProvider.family<InstalledPack, String>((
+  ref,
+  lang,
+) async {
   final support = await getApplicationSupportDirectory();
-  return PackInstaller(support).ensureBundled(bundledPacks.first);
+  return PackInstaller(support).ensureBundled(bundledPacks[lang]!);
 });
 
-/// The rhyme engine on its long-lived isolate.
-final engineProvider = FutureProvider<RhymeEngine>((ref) async {
-  final pack = await ref.watch(installedPackProvider.future);
+/// The rhyme engine of a language on its long-lived isolate.
+final engineProvider = FutureProvider.family<RhymeEngine, String>((
+  ref,
+  lang,
+) async {
+  final pack = await ref.watch(installedPackProvider(lang).future);
   final engine = await RhymeEngine.open(pack.path);
   ref.onDispose(engine.close);
   return engine;
 });
 
-final rhymeSourceProvider = FutureProvider<RhymeSource>(
-  (ref) async => EngineRhymeSource(await ref.watch(engineProvider.future)),
+final rhymeSourceProvider = FutureProvider.family<RhymeSource, String>(
+  (ref, lang) async =>
+      EngineRhymeSource(await ref.watch(engineProvider(lang).future)),
+);
+
+/// Source of the current language (rhymer).
+final currentSourceProvider = FutureProvider<RhymeSource>(
+  (ref) async => ref.watch(
+    rhymeSourceProvider(await ref.watch(rhymeLangProvider.future)).future,
+  ),
 );
 
 final repositoryProvider = FutureProvider<NotebookRepository>(
@@ -48,7 +95,10 @@ class NotebooksNotifier extends AsyncNotifier<List<NotebookEntry>> {
     String title, {
     List<NotebookPoem> poems = const [],
   }) async {
-    final e = await (await _repo).create(Notebook(title: title, poems: poems));
+    final lang = await ref.read(rhymeLangProvider.future);
+    final e = await (await _repo).create(
+      Notebook(title: title, lang: lang, poems: poems),
+    );
     ref.invalidateSelf();
     return e;
   }

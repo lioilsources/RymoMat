@@ -15,7 +15,7 @@ run/rymo fetch kcv | normalize kcv | lexicon cs | pairs cs | pack cs | eval cs |
 run/rymo fetch poetree-en|freqwords-en|cmudict; normalize poetree-en; dál jako cs s `en`
 cd packages/rymo_core && dart run rymo_core:rhymes --cite láska
 cd packages/rymo_editor && flutter analyze --no-fatal-infos && flutter test
-cd app && flutter analyze --no-fatal-infos && flutter test      # pack: cp work/release/cs-v1.zip app/assets/packs/
+cd app && flutter analyze --no-fatal-infos && flutter test      # packy: cp work/release/*.zip app/assets/packs/
 cd app && flutter test integration_test -d <simulátor>          # celý tok s reálným packem
 ```
 

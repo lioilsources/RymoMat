@@ -8,11 +8,14 @@ import 'package:rymo_core/rymo_core.dart';
 import 'package:rymo_editor/rymo_editor.dart';
 import 'package:rymomat/main.dart';
 import 'package:rymomat/state/providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('write a poem and get rhymes from the bundled pack', (t) async {
+    // The text below is Czech, whatever the device language is.
+    await (await SharedPreferences.getInstance()).setString('rhymeLang', 'cs');
     await t.pumpWidget(const ProviderScope(child: RymoMatApp()));
     await t.pumpAndSettle();
 
@@ -70,7 +73,7 @@ void main() {
     final ctx = t.element(find.byType(Scaffold).last);
     final engine = await ProviderScope.containerOf(
       ctx,
-    ).read(engineProvider.future);
+    ).read(engineProvider('cs').future);
     final words = [
       'láska',
       'voda',

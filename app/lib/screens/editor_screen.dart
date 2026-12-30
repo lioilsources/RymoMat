@@ -39,6 +39,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   late final TextEditingController _title;
   late final RhymeEditingController _text;
   late final NotebooksNotifier _notebooks;
+  late final String _lang;
   Timer? _save;
   NotebookPoem? _saved;
   late final String _openedText;
@@ -52,7 +53,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     _openedText = poem.text;
     _title = TextEditingController(text: poem.title)..addListener(_changed);
     _text = RhymeEditingController(text: poem.text)..addListener(_changed);
-    ref.listenManual(rhymeSourceProvider, (_, next) {
+    final lang = _notebook()?.lang;
+    // Notebooks from elsewhere may use a language without a pack.
+    _lang = bundledPacks.containsKey(lang) ? lang! : 'cs';
+    ref.listenManual(rhymeSourceProvider(_lang), (_, next) {
       if (next.hasValue) _text.source = next.value;
     }, fireImmediately: true);
   }
@@ -97,7 +101,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final labels = l.editorLabels;
-    final source = ref.watch(rhymeSourceProvider);
+    final source = ref.watch(rhymeSourceProvider(_lang));
     final settings =
         ref.watch(settingsProvider).value ?? const WritingSettings();
     return Scaffold(

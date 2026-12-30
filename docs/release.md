@@ -14,10 +14,11 @@ Pipeline je z repa Distribution (`release-ios.yml`, `release-android.yml`); rele
 4. **Firebase App Distribution**: Android aplikace `com.ol1n.rymomat`.
 5. **Secrets**: `Distribution/scripts/setup-gh-secrets.sh` pro `lioilsources/RymoMat`
    (profil ulož do složky appky RymoMat, jak skript očekává).
-6. **Pack v buildu**: `app/assets/packs/cs-v1.zip` je gitignorovaný. Release workflowy ho stahují
-   z release `cs-v1` repa `lioilsources/rymomat-packs` a kontrolují sha256 (krok „Fetch rhyme pack“).
-   Nová verze packu: `run/rymo release cs`, nový release v `rymomat-packs`, aktualizovat `catalog.json`
-   tamtéž a URL + sha256 v obou workflowech. Lokálně: `cp work/release/cs-v1.zip app/assets/packs/`.
+6. **Packy v buildu**: `app/assets/packs/{cs,en}-v1.zip` jsou gitignorované. Release workflowy je
+   stahují z releasů `cs-v1` a `en-v1` repa `lioilsources/rymomat-packs` a kontrolují sha256 (krok
+   „Fetch rhyme packs“). Nová verze packu: `run/rymo release <jazyk>`, nový release
+   v `rymomat-packs`, aktualizovat `catalog.json` tamtéž a sha256 v obou workflowech.
+   Lokálně: `cp work/release/*.zip app/assets/packs/`.
 
 ## Stav (2026-12-30)
 
@@ -25,7 +26,7 @@ Pipeline je z repa Distribution (`release-ios.yml`, `release-android.yml`); rele
   obsahuje vulgarismy. Dostupnost: všechny země kromě pevninské Číny.
 - **TestFlight a Firebase:** 0.1.1 ve skupinách Alfa / alfa.
 - **App Store:** zatím nevydáno (Apple ID 6838902013).
-- **Verze 0.2.0** přinese rozcvičku a anonymní statistiky. Před vydáním: formuláře podle
+- **Verze 0.2.0** přinese rozcvičku, angličtinu a anonymní statistiky. Před vydáním: formuláře podle
   `store/PRIVACY_ANSWERS.md`, potom secrets `TELEMETRY_KEY` a `TELEMETRY_HOST`, nový název v obchodě
   „Rýmomat: Básníkova rozcvička“.
 

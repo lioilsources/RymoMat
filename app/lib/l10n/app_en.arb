@@ -31,7 +31,7 @@
   "filterAny": "Any",
   "onlyAttested": "Attested only",
   "noGrammatical": "No grammatical",
-  "settingsPacks": "Language packs",
+  "settingsPacks": "Rhyme language",
   "packInfo": "{lang} · version {version} · {size} MB",
   "langCs": "Czech",
   "settingsWriting": "Writing",
@@ -71,5 +71,7 @@
   "warmupLines": "lines {count}/{total}",
   "warmupRhyme": "rhyme",
   "settingsStats": "Anonymous statistics",
-  "settingsStatsInfo": "They help improve the app. They never contain your texts or anything that identifies you."
+  "settingsStatsInfo": "They help improve the app. They never contain your texts or anything that identifies you.",
+  "langEn": "English",
+  "settingsLangInfo": "Used by the rhymer, the warm-up and new notebooks. Existing notebooks keep their language."
 }
