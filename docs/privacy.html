@@ -21,19 +21,29 @@
 </head>
 <body>
   <h1>Ochrana soukromí</h1>
-  <p class="updated">Platné od 22. listopadu 2026</p>
+  <p class="updated">Platné od 30. prosince 2026</p>
 
   <h2>Shrnutí</h2>
   <p>Tyto zásady platí pro aplikaci <em>RymoMat</em> (<code>com.ol1n.rymomat</code>) od Oldřicha Vořechovského (ol1n).
-  <strong>RymoMat nesbírá žádné osobní údaje a nic neodesílá.</strong> Nemá účet, reklamy ani analytiku a funguje celý offline.</p>
+  <strong>RymoMat nesbírá žádné osobní údaje a vaše básně nikam neodesílá.</strong> Nemá účet ani reklamy a funguje i offline.
+  Od verze 0.2.0 může odesílat anonymní statistiky používání popsané níže, které jde kdykoli vypnout. Starší verze neodesílají nic.</p>
 
   <h2>Co zůstává v zařízení</h2>
   <ul>
     <li>Vaše sbírky a básně (soubory YAML v úložišti aplikace).</li>
-    <li>Nastavení psaní (velká písmena, automatické opravy).</li>
+    <li>Nastavení psaní (velká písmena, automatické opravy) a splněné rozcvičky.</li>
     <li>Slovník rýmů, který je součástí aplikace.</li>
   </ul>
   <p>Nikdo kromě vás k nim nemá přístup. Smazáním aplikace se smažou.</p>
+
+  <h2>Anonymní statistiky používání</h2>
+  <ul>
+    <li><strong>Co se posílá:</strong> spuštění a odchod do pozadí, zobrazená obrazovka a počet sekund na ní, první použití funkce (rýmovník, import, sdílení), otevření a splnění rozcvičky, dopsání básně a žádost o hodnocení. K tomu verze aplikace, platforma, jazyk aplikace a hrubá pásma počtu spuštění a dnů používání. Úplný seznam: <a href="https://github.com/lioilsources/RymoMat/blob/main/docs/telemetry.md">docs/telemetry.md</a>.</li>
+    <li><strong>Co se neposílá:</strong> texty a názvy básní, hledaná slova, jméno, e-mail, identifikátor zařízení ani reklamní identifikátor. Dvě spuštění nejde spojit mezi sebou ani s vámi.</li>
+    <li><strong>Kam:</strong> na vlastní server vývojáře v EU (Česká republika). Nikdo další je nedostává. IP adresa se neukládá, zůstává jen země připojení.</li>
+    <li><strong>Jak dlouho:</strong> 12 měsíců, pak se smažou.</li>
+    <li><strong>Vypnutí:</strong> Nastavení → Anonymní statistiky. Platí hned a smaže i dosud neodeslané záznamy.</li>
+  </ul>
 
   <h2>Sdílení a import</h2>
   <p>Báseň nebo sbírku odešlete jen tehdy, když sami zvolíte <em>Sdílet</em>; soubor pak předá systémový dialog aplikaci, kterou vyberete.
@@ -54,9 +64,14 @@
   <hr style="margin: 48px 0; border: none; border-top: 1px solid #ddd8c8;">
 
   <h1>Privacy Policy</h1>
-  <p class="updated">Effective November 22, 2026</p>
+  <p class="updated">Effective December 30, 2026</p>
   <p>This policy covers <em>RymoMat</em> (<code>com.ol1n.rymomat</code>) by Oldřich Vořechovský (ol1n).
-  <strong>RymoMat collects no personal data and sends nothing.</strong> There is no account, no ads and no analytics; the app works fully offline.</p>
+  <strong>RymoMat collects no personal data and never sends your poems anywhere.</strong> There is no account and no ads, and the app works offline.
+  From version 0.2.0 it may send the anonymous usage statistics described below, which you can turn off at any time. Older versions send nothing.</p>
+  <p><strong>Anonymous usage statistics.</strong> Sent: app opened or put in the background, the screen shown and seconds on it, the first use of a feature (rhymer, import, share), a warm-up opened or finished, a poem written, a rating request; plus the app version, platform, app language and coarse bands of the number of launches and days of use.
+  The full list is in <a href="https://github.com/lioilsources/RymoMat/blob/main/docs/telemetry.md">docs/telemetry.md</a>. Never sent: texts or titles of poems, searched words, names, email, device or advertising identifiers; two sessions cannot be linked to each other or to you.
+  The statistics go only to the developer's own server in the EU (Czech Republic). The IP address is not stored, only the country of the connection. They are deleted after 12 months.
+  Turn them off in Settings → Anonymous statistics; it takes effect at once and deletes records not sent yet.</p>
   <p>Your notebooks, poems and settings, and the built-in rhyme dictionary, stay on your device and are deleted with the app.
   A poem or notebook leaves the device only when you choose <em>Share</em> and pick the receiving app in the system sheet; import reads only the file you pick.
   The app contains no third-party analytics, advertising or tracking SDKs and collects no personal information from anyone, children included.

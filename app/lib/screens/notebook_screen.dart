@@ -85,6 +85,7 @@ class NotebookScreen extends ConsumerWidget {
 
   void _edit(BuildContext context, int index) => Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/editor'),
       builder: (_) => EditorScreen(slug: slug, index: index),
     ),
   );

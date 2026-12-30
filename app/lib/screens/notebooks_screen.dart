@@ -1,6 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
@@ -76,14 +77,18 @@ class NotebooksScreen extends ConsumerWidget {
     );
   }
 
-  void _open(BuildContext context, String slug) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => NotebookScreen(slug: slug)));
+  void _open(BuildContext context, String slug) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: '/notebook'),
+      builder: (_) => NotebookScreen(slug: slug),
+    ),
+  );
 
   Future<void> _import(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     final file = await openFile(acceptedTypeGroups: importTypes);
     if (file == null) return;
+    Telemetry.feature('import');
     try {
       final e = await ref
           .read(notebooksProvider.notifier)

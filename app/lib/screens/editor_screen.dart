@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:rymo_core/rymo_core.dart';
 import 'package:rymo_editor/rymo_editor.dart';
 
@@ -174,6 +175,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final days = ref.read(warmupDaysProvider).value;
     if (days?.contains(dayKey(day)) ?? false) return;
     unawaited(ref.read(warmupDaysProvider.notifier).markDone(day));
+    Telemetry.track('warmup_done');
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l.warmupDone)));

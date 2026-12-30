@@ -81,5 +81,7 @@
   "@warmupStreak": {"placeholders": {"count": {"type": "int"}}},
   "warmupLines": "verše {count}/{total}",
   "@warmupLines": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
-  "warmupRhyme": "rým"
+  "warmupRhyme": "rým",
+  "settingsStats": "Anonymní statistiky",
+  "settingsStatsInfo": "Pomáhají zlepšovat appku. Nikdy neobsahují tvoje texty ani nic, podle čeho by tě šlo poznat."
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../state/providers.dart';
@@ -87,6 +88,7 @@ Future<bool> confirm(
 
 /// Shares a text file through the system sheet.
 Future<void> shareFile(String name, String content) async {
+  Telemetry.feature('share');
   final f = File('${(await exportDir()).path}/$name');
   await f.writeAsString(content);
   await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));

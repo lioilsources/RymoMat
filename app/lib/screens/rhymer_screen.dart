@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:rymo_core/rymo_core.dart';
 import 'package:rymo_editor/rymo_editor.dart';
 
@@ -47,6 +48,7 @@ class _RhymerScreenState extends ConsumerState<RhymerScreen> {
               SuggestQuery(q, limit: 400, syllables: _syllables),
             );
       if (seq != _seq || !mounted) return;
+      if (q.isNotEmpty) Telemetry.feature('rhymer_search');
       setState(() {
         _results = res;
         _target = q.isEmpty ? '' : src.lineEnd(q).word;

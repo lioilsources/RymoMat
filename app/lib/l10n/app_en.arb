@@ -69,5 +69,7 @@
   "warmupDone": "Today’s warm-up is done.",
   "warmupStreak": "{count, plural, one{1 day in a row} other{{count} days in a row}}",
   "warmupLines": "lines {count}/{total}",
-  "warmupRhyme": "rhyme"
+  "warmupRhyme": "rhyme",
+  "settingsStats": "Anonymous statistics",
+  "settingsStatsInfo": "They help improve the app. They never contain your texts or anything that identifies you."
 }

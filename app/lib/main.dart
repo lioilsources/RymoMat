@@ -3,17 +3,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'l10n/app_localizations.dart';
 import 'liveops.dart';
 import 'screens/notebooks_screen.dart';
 import 'screens/rhymer_screen.dart';
 import 'screens/settings_screen.dart';
+import 'telemetry.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  unawaited(initLiveOps().catchError((Object _) {}));
+  unawaited(_initServices().catchError((Object _) {}));
   runApp(const ProviderScope(child: RymoMatApp()));
+}
+
+/// Rating prompt and anonymous statistics; the app never waits for them.
+Future<void> _initServices() async {
+  final version = (await PackageInfo.fromPlatform()).version;
+  await initTelemetry(version);
+  await initLiveOps(version);
 }
 
 class RymoMatApp extends StatelessWidget {
@@ -39,6 +49,7 @@ class RymoMatApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      navigatorObservers: [TelemetryNavigatorObserver(kScreenRoutes)],
       home: const HomeShell(),
     );
   }
@@ -64,7 +75,10 @@ class _HomeShellState extends State<HomeShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          setState(() => _tab = i);
+          Telemetry.screen(kTabScreens[i]);
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.menu_book_outlined),
