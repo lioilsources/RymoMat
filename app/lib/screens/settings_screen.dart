@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ol1n_liveops/ol1n_liveops.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 
 import '../l10n/app_localizations.dart';
 import '../state/providers.dart';
@@ -47,6 +48,18 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.autocorrect,
             onChanged: (v) => notifier.set(autocorrect: v),
           ),
+          if (Telemetry.isConfigured)
+            StatefulBuilder(
+              builder: (context, setState) => SwitchListTile(
+                title: Text(l.settingsStats),
+                subtitle: Text(l.settingsStatsInfo),
+                value: Telemetry.isEnabled,
+                onChanged: (on) async {
+                  await Telemetry.setEnabled(on);
+                  if (context.mounted) setState(() {});
+                },
+              ),
+            ),
           _header(context, l.settingsAbout),
           ListTile(
             leading: const Icon(Icons.star_outline),

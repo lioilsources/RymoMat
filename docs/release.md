@@ -19,15 +19,15 @@ Pipeline je z repa Distribution (`release-ios.yml`, `release-android.yml`); rele
    Nová verze packu: `run/rymo release cs`, nový release v `rymomat-packs`, aktualizovat `catalog.json`
    tamtéž a URL + sha256 v obou workflowech. Lokálně: `cp work/release/cs-v1.zip app/assets/packs/`.
 
-## Stav (2026-11-28)
+## Stav (2026-12-30)
 
-Hotovo: App ID a distribuční profil, aplikace v App Store Connect (URL, privacy „Data Not Collected“,
-interní skupina TestFlight „Alfa“), aplikace v Google Play (zásady, bezpečnost údajů, reklamy,
-přístup, cílové publikum 16+), GitHub secrets, repo `rymomat-packs` s `cs-v1`.
-
-Chybí: Firebase App Distribution (projekt má plný limit 30 aplikací; krok ve workflow se bez
-`FIREBASE_ANDROID_APP_ID` přeskočí); v Google Play hodnocení obsahu, kategorie a záznam v obchodě
-(screenshoty, grafika) před prvním vydáním.
+- **Google Play:** verze 0.1.1 je od 24. 12. v produkci. Hodnocení obsahu PEGI 16, protože slovník
+  obsahuje vulgarismy. Dostupnost: všechny země kromě pevninské Číny.
+- **TestFlight a Firebase:** 0.1.1 ve skupinách Alfa / alfa.
+- **App Store:** zatím nevydáno (Apple ID 6838902013).
+- **Verze 0.2.0** přinese rozcvičku a anonymní statistiky. Před vydáním: formuláře podle
+  `store/PRIVACY_ANSWERS.md`, potom secrets `TELEMETRY_KEY` a `TELEMETRY_HOST`, nový název v obchodě
+  „Rýmomat: Básníkova rozcvička“.
 
 ## Podpisový tým iOS
 

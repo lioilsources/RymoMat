@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Anonymous statistics (docs/telemetry.md); nothing else goes online. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="RymoMat"
         android:name="${applicationName}"

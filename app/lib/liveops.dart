@@ -1,5 +1,5 @@
 import 'package:ol1n_liveops/ol1n_liveops.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Core action and happy moment: the user left a poem with at least
@@ -13,19 +13,20 @@ const kAppStoreId = '6838902013';
 
 /// Rating prompt only (no drops, no notifications). The package decides when
 /// the native dialog may show; the app only reports success.
-Future<void> initLiveOps() async {
-  final info = await PackageInfo.fromPlatform();
+Future<void> initLiveOps(String appVersion) async {
   await Ol1nLiveOps.init(
     LiveOpsConfig(
       app: 'rymomat',
-      appVersion: info.version,
+      appVersion: appVersion,
       appStoreId: kAppStoreId,
-      store: PrefsLiveOpsStore(),
+      store: PrefsStore(),
+      meter: Telemetry.track,
     ),
   );
 }
 
-class PrefsLiveOpsStore implements LiveOpsStore {
+/// SharedPreferences behind both packages; their keys carry own prefixes.
+class PrefsStore implements LiveOpsStore, TelemetryStore {
   @override
   Future<String?> read(String key) async =>
       (await SharedPreferences.getInstance()).getString(key);
@@ -55,6 +56,7 @@ void reportPoemClosed(
   void Function(String)? happyMoment,
 }) {
   if (!isPoemWritten(before, after)) return;
+  Telemetry.activation();
   (coreAction ?? Ol1nLiveOps.coreAction)(kPoemWritten);
   (happyMoment ?? (m) => Ol1nLiveOps.review.happyMoment(m))(kPoemWritten);
 }

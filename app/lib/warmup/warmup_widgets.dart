@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ol1n_telemetry/ol1n_telemetry.dart';
 import 'package:rymo_core/rymo_core.dart';
 
 import '../l10n/app_localizations.dart';
@@ -76,8 +77,10 @@ class WarmupCard extends ConsumerWidget {
     // A new notebook reloads the list; the editor needs it loaded.
     await ref.read(notebooksProvider.future);
     if (!context.mounted) return;
+    Telemetry.track('warmup_start');
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/warmup'),
         builder: (_) => EditorScreen(
           slug: at.slug,
           index: at.index,
